@@ -1832,3 +1832,23 @@ html:not(.km-loading):not(.km-arriving) .loader * { animation-play-state: paused
 .player-page .m-card__foot { margin-top: auto; padding-top: .7rem; border-top: 1px dashed var(--line-2); }
 .player-page .m-card__fee { margin-inline-end: auto; }
 .player-page .chip-sm { border-radius: 999px; }
+.listing { --pp-radius: 16px; }
+.listing .filters { border-radius: var(--pp-radius); box-shadow: 0 0 0 1px var(--line), 0 10px 30px -18px rgba(0, 0, 0, .35); }
+.listing .filters input:not([type=checkbox]), .listing .filters select, .listing .sort select { border-radius: 12px; }
+.listing .filters .btn { border-radius: 12px; clip-path: none; }
+.listing .sort select { padding: .55rem 1rem; }
+.listing .s-grid { gap: 1.3rem; }
+.listing .s-card { overflow: hidden; border-radius: var(--pp-radius); box-shadow: 0 0 0 1px var(--line), 0 10px 30px -18px rgba(0, 0, 0, .35); }
+.listing .s-card:hover { box-shadow: 0 0 0 1px var(--mint), 0 22px 40px -22px rgba(0, 0, 0, .55); }
+.listing .s-card__cover::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(180deg, transparent 45%, rgba(0, 0, 0, .55)); }
+.listing .s-card__cover .cover__img { transition: transform .6s var(--ease); }
+.listing .s-card:hover .cover__img { transform: scale(1.06); }
+.listing .s-card__size { border-radius: 999px; clip-path: none; padding: .3rem .9rem; background: rgba(7, 6, 11, .72); backdrop-filter: blur(6px); }
+.listing .s-card__price { display: inline-flex; align-items: baseline; gap: .25rem; padding: .3rem .75rem; border-radius: 999px; color: #fff; background: rgba(7, 6, 11, .72); backdrop-filter: blur(6px); }
+.listing .s-card__price b { font-size: 1.25rem; color: #19F2B4; }
+.listing .s-card__price small { color: rgba(255, 255, 255, .7); }
+.listing .s-card__body h3 { transition: color .2s; }
+.listing .s-card:hover .s-card__body h3 { color: var(--mint); }
+.listing .chips li { border-radius: 999px; padding: .25rem .7rem; }
+.listing .js-rise { opacity: 0; transform: translateY(14px); }
+.listing .js-rise.is-up { opacity: 1; transform: none; transition: opacity .5s var(--ease), transform .5s var(--ease); transition-delay: var(--rise, 0s); }

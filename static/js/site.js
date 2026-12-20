@@ -573,7 +573,7 @@
 
 (function () {
   var root = document.body;
-  if (!root || !root.classList.contains("player-page")) return;
+  if (!root || !(root.classList.contains("player-page") || document.querySelector(".listing"))) return;
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function slide(box, pillClass, axis) {
@@ -640,7 +640,7 @@
     })(t0);
   }
 
-  var items = document.querySelectorAll(".o-main .strip > div, .o-main .card, .o-main .m-card, .o-main .o-filters, .o-main .empty-box");
+  var items = document.querySelectorAll(".o-main .strip > div, .o-main .card, .o-main .m-card, .o-main .o-filters, .o-main .empty-box, .listing .s-card, .listing .empty-box");
   items.forEach(function (el, i) {
     var nums = el.parentElement.classList.contains("strip") ? el.querySelectorAll("b.num") : [];
     var fills = el.querySelectorAll("[data-fill]");
