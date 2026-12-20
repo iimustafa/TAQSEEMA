@@ -1905,3 +1905,28 @@ body:not(.page-home) .strip > div:hover { transform: translateY(-3px); }
 .b-row__date { border-radius: 12px; background: color-mix(in srgb, var(--vio) 14%, var(--panel-3)); }
 .b-row .tag { clip-path: none; border-radius: 999px; padding: .35rem .95rem; }
 @media (max-width: 600px) { .b-row { grid-template-columns: 56px 1fr; } .b-row .tag { grid-column: 2; justify-self: start; } }
+.cat-pills { position: relative; }
+.cat-pills a { position: relative; z-index: 1; }
+.cat-pills__pill { position: absolute; z-index: 0; left: 0; top: 0; border-radius: 999px; pointer-events: none; background: var(--mint);
+  box-shadow: 0 6px 18px -8px color-mix(in srgb, var(--mint) 70%, transparent); transition: transform .35s var(--ease), width .35s var(--ease), height .35s var(--ease); }
+.cat-pills.has-pill a.is-on { background: transparent; }
+.cat-pills.has-pill a:hover { box-shadow: none; }
+
+.btn { transition: transform .15s var(--ease), filter .2s, background .2s, box-shadow .2s, color .2s; }
+.btn:active { transform: scale(.96); }
+.t-card, .n-item, .a-row { transition: transform .25s var(--ease), box-shadow .2s, background .2s; }
+.t-card { border-radius: var(--pp-radius); }
+.t-card:hover { transform: translateY(-3px); }
+a.n-item:hover, .n-item:has(a:hover) { background: rgba(var(--fg-rgb), .04); }
+.passport-card { transition: transform .4s var(--ease); }
+.passport-card:hover { transform: translateY(-4px) rotate(-.4deg); }
+.d-table-wrap { border-radius: var(--pp-radius); }
+.d-table tbody tr { transition: background .2s; }
+.d-table tbody tr:hover { background: rgba(var(--fg-rgb), .04); }
+.js-rise .meter::after { width: 0; }
+.js-rise.is-up .meter::after { width: var(--w); transition: width 1s var(--ease) .2s; }
+@media (prefers-reduced-motion: reduce) {
+  .cat-pills__pill { transition: none; }
+  .btn:active, .t-card:hover, .passport-card:hover { transform: none; }
+  .js-rise .meter::after { width: var(--w); }
+}
