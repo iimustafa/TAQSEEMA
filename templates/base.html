@@ -28,7 +28,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700;800;900&family=Oswald:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'css/site.css' %}?v=37">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}?v=38">
   {% block head %}{% endblock %}
 </head>
 <body class="{% block body_class %}{% endblock %}">
@@ -56,7 +56,7 @@
 
   {% if user.is_authenticated and not user.is_stadium_owner and not user.is_scout and section != "assistant" %}{% include "assistant/_widget.html" %}{% endif %}
 
-  <script src="{% static 'js/site.js' %}?v=14" defer></script>
+  <script src="{% static 'js/site.js' %}?v=15" defer></script>
   <script src="{% static 'js/pwa.js' %}?v=1" defer></script>
 </body>
 </html>

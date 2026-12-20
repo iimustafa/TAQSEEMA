@@ -1816,3 +1816,19 @@ html:not(.km-loading):not(.km-arriving) .loader * { animation-play-state: paused
 .tr-row__fill { display: block; width: 100%; height: 6px; border-radius: 6px; overflow: hidden; background: rgba(var(--fg-rgb), .08); }
 .tr-row__fill i { display: block; height: 100%; width: var(--w, 0%); border-radius: inherit; background: linear-gradient(90deg, var(--mint), var(--vio)); transition: width .9s var(--ease); }
 .tr-row__fill.is-hot i { background: linear-gradient(90deg, var(--gold), var(--red)); }
+.player-page .o-filters:not(.o-filters--inline) { gap: 1rem; padding: 1.3rem 1.4rem; border-radius: var(--pp-radius); box-shadow: 0 0 0 1px var(--line), 0 10px 30px -18px rgba(0, 0, 0, .35); }
+.player-page .o-filters input, .player-page .o-filters select { border-radius: 12px; padding: .62rem .85rem; transition: box-shadow .2s, background .2s; }
+.player-page .o-filters input:focus, .player-page .o-filters select:focus { outline: none; background: var(--panel); box-shadow: inset 0 0 0 1.5px var(--mint), 0 0 0 4px color-mix(in srgb, var(--mint) 15%, transparent); }
+.player-page .o-filters .btn { border-radius: 12px; clip-path: none; }
+.player-page .m-grid { gap: 1.1rem; }
+.player-page .m-card { gap: .65rem; padding: 1.3rem 1.35rem; border-radius: var(--pp-radius); background: var(--panel); box-shadow: 0 0 0 1px var(--line), 0 10px 30px -18px rgba(0, 0, 0, .35); }
+.player-page .m-card:hover { box-shadow: 0 0 0 1px var(--mint), 0 18px 36px -20px rgba(0, 0, 0, .45); }
+.player-page .m-card__top { align-items: flex-start; }
+.player-page .m-card__top .tag { flex: none; border-radius: 999px; clip-path: none; }
+.player-page .m-card__place small { margin-top: .1rem; }
+.player-page .m-card__when { padding: .5rem .7rem; border-radius: 10px; background: rgba(var(--fg-rgb), .04); }
+.player-page .m-card .meter { height: 6px; border-radius: 6px; background: rgba(var(--fg-rgb), .08); }
+.player-page .m-card .meter::after { border-radius: 6px; background: linear-gradient(90deg, var(--mint), var(--vio)); }
+.player-page .m-card__foot { margin-top: auto; padding-top: .7rem; border-top: 1px dashed var(--line-2); }
+.player-page .m-card__fee { margin-inline-end: auto; }
+.player-page .chip-sm { border-radius: 999px; }
