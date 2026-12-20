@@ -1889,3 +1889,5 @@ body:not(.page-home) .strip > div:hover { transform: translateY(-3px); }
 .switcher a { border-radius: 999px; padding: .5rem 1.05rem; transition: box-shadow .2s, color .2s; }
 .switcher a:hover { color: var(--mint); }
 @media (max-width: 700px) { .o-card { grid-template-columns: 1fr; } .o-card__cover { min-height: 170px; } }
+.o-title { line-height: 1.35; }
+.o-title + .muted, .o-title + p, .o-title + span { display: block; margin-top: .35rem; }
