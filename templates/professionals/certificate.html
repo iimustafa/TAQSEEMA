@@ -1,0 +1,68 @@
+{% load static %}<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>شهادة اعتماد حكم: {{ name }} | تقسيمة</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="{% static 'img/logo-mark.svg' %}?v=2" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700;800;900&family=Oswald:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Aref+Ruqaa:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/certificate.css' %}?v=3">
+</head>
+<body>
+  <div class="cert-bar">
+    <a href="{% if owner %}{% url 'professionals:license' %}{% else %}{{ license.profile.get_absolute_url }}{% endif %}">← رجوع</a>
+    <button type="button" onclick="window.print()">اطبع الشهادة أو احفظها PDF</button>
+  </div>
+
+  <main class="cert" aria-label="شهادة اعتماد حكم">
+    <div class="cert__frame">
+      <span class="cert__corner cert__corner--a" aria-hidden="true"></span>
+      <span class="cert__corner cert__corner--b" aria-hidden="true"></span>
+      <svg class="cert__pitch" viewBox="0 0 400 260" aria-hidden="true"><rect x="10" y="10" width="380" height="240"/><line x1="200" y1="10" x2="200" y2="250"/><circle cx="200" cy="130" r="38"/><rect x="10" y="70" width="58" height="120"/><rect x="332" y="70" width="58" height="120"/></svg>
+
+      <header class="cert__head">
+        <div class="cert__brand">
+          <img src="{% static 'img/logo-mark.svg' %}" alt="شعار تقسيمة" width="64" height="64">
+          <div><b>تقسيمة</b><small>TAQSEEMA</small></div>
+        </div>
+        <div class="cert__no"><small>رقم الشهادة</small><b dir="ltr">{{ license.number }}</b></div>
+      </header>
+
+      <div class="cert__body">
+        <p class="cert__kicker">شهادة اعتماد احترافية</p>
+        <h1 class="cert__title"><span>{{ license.test.role|default:license.test }}</span></h1>
+        <p class="cert__lead">تشهد منصة تقسيمة بأن</p>
+        <p class="cert__name">{{ name }}</p>
+        <p class="cert__text">اجتاز اختبار الاعتماد في مجال <b>{{ license.test.role|default:license.test }}</b> وفق <b>{{ license.test.law_version }}</b> الصادرة عن مجلس الاتحاد الدولي لكرة القدم (IFAB)،
+          {% if license.attempt.score is not None %}بنتيجة <b class="num">{{ license.attempt.score|floatformat:"0" }}٪</b>، {% endif %}وصدرت له هذه الشهادة باسمه.</p>
+      </div>
+
+      <footer class="cert__foot">
+        <div class="cert__meta">
+          <div><small>تاريخ الإصدار</small><b>{{ license.issued_at|date:"j F Y" }}</b></div>
+          <div><small>المدينة</small><b>{{ license.profile.get_city_display }}</b></div>
+        </div>
+        <div class="cert__seal" aria-hidden="true">
+          <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><defs><path id="seal-ring" d="M60 60 m-44 0 a44 44 0 1 1 88 0 a44 44 0 1 1 -88 0"/></defs>
+            <circle cx="60" cy="60" r="56"/><circle cx="60" cy="60" r="36" class="in"/>
+            <text direction="ltr"><textPath href="#seal-ring" xlink:href="#seal-ring">TAQSEEMA • CERTIFIED REFEREE • 2026 •</textPath></text></svg>
+          <b>معتمد</b>
+        </div>
+        <div class="cert__sign">
+          <span class="cert__signature">{{ signer }}</span>
+          <span class="cert__line"></span>
+          <b>{{ signer }}</b><small>{{ signer_title }}</small>
+        </div>
+        <div class="cert__verify">
+          <span class="cert__qr">{{ qr|safe }}</span>
+          <small>امسح للتحقق من الشهادة</small>
+        </div>
+      </footer>
+    </div>
+  </main>
+  <p class="cert-note">هذه الشهادة اعتماد داخلي من منصة تقسيمة بناءً على اختبار في قوانين اللعبة، وليست رخصة تحكيم من اتحاد كرة القدم.</p>
+</body>
+</html>

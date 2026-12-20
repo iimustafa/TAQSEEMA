@@ -3,71 +3,81 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#07060B">
+  <meta name="theme-color" content="{{ bar }}">
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="جوازي">
-  <title>جوازي · تقسيمة</title>
+  <title>{{ card.name }} · جواز تقسيمة</title>
   <link rel="manifest" href="{% url 'wallet:card_manifest' serial key %}">
   <link rel="apple-touch-icon" href="{% url 'wallet:icon' 180 %}">
   <link rel="icon" href="{% static 'img/logo-mark.svg' %}?v=2" type="image/svg+xml">
   <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700;800&family=Oswald:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'css/site.css' %}?v=22">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}?v=47">
+  <script src="{% static 'js/passport-scenes.js' %}?v=4" defer></script>
 </head>
-<body class="card-app">
-  <main class="card-app__main">
-    <article class="wallet-pass wallet-pass--app" aria-label="بطاقة جواز اللاعب">
-      <div class="wallet-pass__top">
-        <img src="{% static 'img/logo-mark.svg' %}?v=2" alt="" width="34" height="34">
-        <b class="wallet-pass__brand">TAQSEEMA</b>
-        <span class="wallet-pass__sport"><small>الرياضة</small>{{ card.sport }}</span>
-      </div>
-      <div class="wallet-pass__who">
+<body class="pp-page" data-design="{{ design }}">
+  <canvas class="pp-page__scene" data-tq-scene aria-hidden="true"></canvas>
+  <main class="pp-page__stage">
+    <article class="pp" aria-label="جواز اللاعب {{ card.name }}">
+      <header class="pp__top">
+        <img src="{% static 'img/logo-mark.svg' %}?v=2" alt="" width="30" height="30">
+        <b>TAQSEEMA</b>
+        <span class="pp__tag">PLAYER PASSPORT</span>
+      </header>
+      <div class="pp__who">
+        <img class="pp__photo" src="{% url 'wallet:picture' serial key %}?v={{ card.fingerprint|slice:':10' }}" alt="">
         <div>
           <small>اللاعب</small>
-          <strong>{{ card.name }}</strong>
-          <span class="wallet-pass__line">{{ card.position|default:"المركز غير محدد" }}{% if card.city %} · {{ card.city }}{% endif %}</span>
+          <h1>{{ card.name }}</h1>
+          <p>{{ card.position|default:"المركز غير محدد" }}{% if card.city %} · {{ card.city }}{% endif %}</p>
         </div>
-        <img class="wallet-pass__photo" src="{% url 'wallet:picture' serial key %}?v={{ card.fingerprint|slice:':10' }}" alt="">
       </div>
-      <dl class="wallet-pass__stats">
-        <div><dt>المباريات</dt><dd class="num">{{ card.played }}</dd></div>
+      <dl class="pp__stats">
+        <div><dt>مباراة</dt><dd class="num">{{ card.played }}</dd></div>
         <div><dt>أفضل لاعب</dt><dd class="num">{{ card.mvp }}</dd></div>
-        {% if card.rating is not None %}<div><dt>التقييم</dt><dd class="num">{{ card.rating }}</dd></div>{% endif %}
+        <div><dt>التقييم</dt><dd class="num">{% if card.rating is not None %}{{ card.rating }}{% else %}—{% endif %}</dd></div>
       </dl>
-      <div class="wallet-pass__code wallet-pass__code--app">
-        <img src="{{ qr }}" alt="رمز بطاقة اللاعب" width="190" height="190">
-        <span class="num" dir="ltr">{{ card.serial }}</span>
-      </div>
-      <dl class="wallet-pass__back">
-        <div><dt>رقم العضوية</dt><dd class="num" dir="ltr">{{ card.serial }}</dd></div>
-        <div><dt>عضو من</dt><dd class="num">{{ card.member_since }}</dd></div>
-      </dl>
+      <footer class="pp__foot">
+        <span class="pp__qr"><img src="{{ qr }}" alt="رمز جواز اللاعب" width="150" height="150"><img class="pp__qr-mark" src="{% static 'img/logo-mark.svg' %}?v=2" alt=""></span>
+        <dl class="pp__ids">
+          <div><dt>رقم العضوية</dt><dd class="num" dir="ltr">{{ card.serial }}</dd></div>
+          <div><dt>عضو من</dt><dd class="num">{{ card.member_since }}</dd></div>
+        </dl>
+      </footer>
     </article>
-
-    <div class="card-app__install" data-install hidden>
-      {% if device == "ios" %}
-        <b>خلّ بطاقتك على شاشة جوالك</b>
-        <ol>
-          <li>اضغط زر المشاركة <span class="card-app__share" aria-hidden="true">⇧</span> تحت في Safari</li>
-          <li>اختر «إضافة إلى الشاشة الرئيسية»</li>
-          <li>اضغط «إضافة»، وتطلع لك أيقونة تقسيمة</li>
-        </ol>
-      {% else %}
-        <b>خلّ بطاقتك على شاشة جوالك</b>
-        <p>من قائمة المتصفح ⋮ اختر «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».</p>
-      {% endif %}
-    </div>
-    <p class="card-app__note">البطاقة تتحدث كل ما فتحتها، وتفتح بدون إنترنت بآخر نسخة. <a href="{{ card.passport_url }}">جوازي الكامل</a></p>
   </main>
+
+  <button type="button" class="pp-page__fab" data-install-open hidden aria-label="خلّ جوازك على شاشة جوالك" aria-expanded="false">⤓</button>
+  <div class="pp-page__install" data-install hidden>
+    <b>خلّ جوازك على شاشة جوالك</b>
+    {% if device == "ios" %}
+      <ol>
+        <li>اضغط زر المشاركة <span class="card-app__share" aria-hidden="true">⇧</span> تحت في Safari</li>
+        <li>اختر «إضافة إلى الشاشة الرئيسية»</li>
+        <li>اضغط «إضافة»، وتطلع لك أيقونة تقسيمة</li>
+      </ol>
+    {% else %}
+      <p>من قائمة المتصفح ⋮ اختر «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».</p>
+    {% endif %}
+  </div>
   <script>
     (function () {
+      var pp = document.querySelector(".pp");
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        document.addEventListener("pointermove", function (e) {
+          var x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5;
+          pp.style.setProperty("--ry", (x * 8).toFixed(2) + "deg"); pp.style.setProperty("--rx", (-y * 6).toFixed(2) + "deg");
+        });
+      }
       var standalone = window.navigator.standalone || matchMedia("(display-mode: standalone)").matches;
-      var box = document.querySelector("[data-install]");
-      if (!standalone && box) box.hidden = false;
+      var fab = document.querySelector("[data-install-open]"), box = document.querySelector("[data-install]");
+      if (!standalone && fab) {
+        fab.hidden = false;
+        fab.addEventListener("click", function () { box.hidden = !box.hidden; fab.setAttribute("aria-expanded", box.hidden ? "false" : "true"); });
+      }
       if ("serviceWorker" in navigator) navigator.serviceWorker.register("{% url 'wallet:card_worker' %}", { scope: "/wallet/card/" }).catch(function () {});
     })();
   </script>

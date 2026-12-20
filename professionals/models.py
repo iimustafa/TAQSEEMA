@@ -466,6 +466,8 @@ class RefereeTopic(models.Model):
     name = models.CharField("الموضوع", max_length=60)
     slug = models.SlugField("المعرّف", max_length=40, unique=True, allow_unicode=True)
     order = models.PositiveSmallIntegerField("الترتيب", default=0)
+    reference_url = models.URLField("المرجع الرسمي (IFAB / FIFA)", blank=True,
+                                    help_text="رابط نص القانون في الموقع الرسمي، يطلع للحكام مع كل سؤال من هالموضوع.")
 
     class Meta:
         verbose_name = "موضوع تحكيمي"
@@ -557,6 +559,9 @@ class RefereeTest(models.Model):
     time_limit_minutes = models.PositiveSmallIntegerField("الوقت بالدقائق", null=True, blank=True)
     pass_score = models.PositiveSmallIntegerField("درجة النجاح", default=70, validators=[MaxValueValidator(100)])
     is_active = models.BooleanField("منشور للحكام", default=False)
+    role = models.ForeignKey(Specialty, on_delete=models.SET_NULL, null=True, blank=True, related_name="+",
+                             limit_choices_to={"group": "role"}, verbose_name="مجال الاعتماد",
+                             help_text="لو اختاره الحكم وقت التسجيل، يطلع له هالاختبار عشان يتعمد فيه.")
     order = models.PositiveSmallIntegerField(default=0)
 
     class Meta:
@@ -799,3 +804,47 @@ class ProReview(models.Model):
 
     def __str__(self):
         return f"{self.rating}★ — {self.profile}"
+
+
+class RefereeLicense(models.Model):
+    """A referee's certificate in one field (centre, assistant, fourth official, VAR): one row per referee and field.
+
+    The certificate is issued the moment the referee passes that field's test, with no wait for staff. An attempt
+    with open answers waits "under review" until staff finish grading it, then the certificate is issued if it passed.
+    Staff can revoke a certificate and issue it again from the admin."""
+
+    class Status(models.TextChoices):
+        TEST = "test", "بانتظار الاختبار"
+        REVIEW = "review", "تحت الإجراء"
+        APPROVED = "approved", "الشهادة صادرة"
+        REJECTED = "rejected", "الشهادة مسحوبة"
+
+    profile = models.ForeignKey(ProfessionalProfile, on_delete=models.CASCADE, related_name="licenses", verbose_name="ملف الحكم")
+    test = models.ForeignKey(RefereeTest, on_delete=models.PROTECT, related_name="licenses", verbose_name="مجال الاعتماد (اختباره)")
+    attempt = models.ForeignKey(RefereeAttempt, on_delete=models.SET_NULL, null=True, blank=True, related_name="+", verbose_name="المحاولة")
+    status = models.CharField("الحالة", max_length=10, choices=Status.choices, default=Status.TEST)
+    note = models.CharField("ملاحظة الإدارة للحكم", max_length=300, blank=True)
+    decided_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+",
+                                   verbose_name="قرّرها")
+    decided_at = models.DateTimeField("تاريخ القرار", null=True, blank=True)
+    number = models.CharField("رقم الشهادة", max_length=24, unique=True, null=True, blank=True)
+    issued_at = models.DateTimeField("تاريخ إصدار الشهادة", null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "شهادة حكم"
+        verbose_name_plural = "شهادات الحكام"
+        ordering = ["-updated_at"]
+        indexes = [models.Index(fields=["status"])]
+        constraints = [models.UniqueConstraint(fields=["profile", "test"], name="one_certificate_per_field")]
+
+    def __str__(self):
+        return f"{self.profile.display_name} — {self.test}"
+
+    @property
+    def passed(self):
+        return bool(self.attempt and self.attempt.passed)
+
+    def get_certificate_url(self):
+        return reverse("professionals:certificate", args=[self.number]) if self.number else ""

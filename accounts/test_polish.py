@@ -164,3 +164,72 @@ class DemoLeagueTests(TestCase):
         self.assertGreaterEqual(len({s.city for s in Stadium.objects.all()}), 12)
         real.refresh_from_db()
         self.assertEqual(real.first_name, "")
+
+
+class AdminLookTests(TestCase):
+    def test_admin_home_shows_numbers_and_pending_work(self):
+        from stadiums.models import Stadium
+
+        staff = User.objects.create_superuser(username="boss", email="boss@example.com", password="x-Strong-Pass-9")
+        owner = User.objects.create_user(username="own", email="own@example.com", password="x-Strong-Pass-9", role="stadium_owner", phone="+966511111111")
+        Stadium.objects.create(owner=owner, name="ملعب تحت المراجعة", city="riyadh", district="النخيل", price_per_hour=Decimal("200"), status=Stadium.Status.PENDING)
+        self.client.force_login(staff)
+        response = self.client.get(reverse("admin:index"))
+        self.assertContains(response, "css/admin.css")
+        self.assertContains(response, "يحتاج إجراء منك")
+        self.assertContains(response, "ملاعب بانتظار المراجعة")
+        self.assertContains(response, "/admin/stadiums/stadium/?status__exact=pending")
+        self.assertEqual([t["count"] for t in response.context["km_todo"] if t["title"] == "ملاعب بانتظار المراجعة"], [1])
+
+    def test_admin_login_uses_the_site_look(self):
+        response = self.client.get(reverse("admin:login"))
+        self.assertContains(response, "css/admin.css")
+        self.assertContains(response, "تقسيمة")
+
+
+class HomeTouchesTests(TestCase):
+    def test_try_booking_banner_and_passport_name(self):
+        response = self.client.get(reverse("home"))
+        self.assertContains(response, "data-bk-go")
+        self.assertContains(response, "تجربة فقط، ما انحجز شي فعلياً.")
+        self.assertContains(response, "مراد الشهري")
+        self.assertNotContains(response, "فيصل العتيبي")
+
+    def test_themes_button_sits_next_to_the_switch(self):
+        response = self.client.get(reverse("home"))
+        for theme in ("dark", "light", "pitch", "sand", "system"):
+            self.assertContains(response, f'data-look="{theme}"')
+        self.assertNotContains(response, 'data-looks-menu hidden data-save-url')  # visitors keep it in the browser only
+        player = make_user("looks_player")
+        self.client.force_login(player)
+        response = self.client.get(reverse("home"))
+        self.assertContains(response, f'data-looks-menu hidden data-save-url="{reverse("accounts:appearance")}"')
+
+
+class SiteExtrasTests(TestCase):
+    def test_header_video_loops_alone_and_back_to_top_arrow(self):
+        page = self.client.get(reverse("home"))
+        self.assertContains(page, "video/Header.mp4")
+        self.assertContains(page, " loop ")
+        self.assertNotContains(page, "hero-training.mp4")
+        self.assertNotContains(page, "hero__reel-dot")
+        self.assertContains(page, "data-to-top")
+        self.assertNotContains(page, "آخر النتائج")  # no results ticker
+        self.assertNotContains(page, "مباشر من ملاعب حيّك")
+
+    @override_settings(LAN_IP="192.168.1.20")
+    def test_phone_code_points_at_the_local_network_on_localhost(self):
+        self.assertContains(self.client.get(reverse("home")), "data-phone-open")
+        data = self.client.get(reverse("accounts:phone"), {"next": "/stadiums/"}, HTTP_HOST="127.0.0.1:8000").json()
+        self.assertEqual((data["url"], data["mode"]), ("http://192.168.1.20:8000/stadiums/", "lan"))
+        self.assertIn("<svg", data["svg"])
+        data = self.client.get(reverse("accounts:phone"), {"next": "https://evil.example/"}, HTTP_HOST="127.0.0.1:8000").json()
+        self.assertEqual(data["url"], "http://192.168.1.20:8000/")
+
+    def test_passport_has_live_field_and_phone_card(self):
+        player = make_user("card_player")
+        self.client.force_login(player)
+        page = self.client.get(reverse("passport", args=[player.username]))
+        self.assertContains(page, "data-pc-field")
+        self.assertContains(page, "data-fut")
+        self.assertContains(page, "fut__stats")

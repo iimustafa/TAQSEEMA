@@ -6,7 +6,9 @@ from django.views.decorators.http import require_POST
 
 from . import commentary, jobs, policy, referee, services
 from .models import (
-    Assessment, BadgeAward, BadgeDefinition, CommentaryTest, Kind, Recording, RefereeAnswer, RefereeAttempt, RefereeQuestion,
+    Assessment, BadgeAward, BadgeDefinition, CommentaryTest, Kind, ProfessionalProfile, Recording, RefereeAnswer, RefereeAttempt,
+    RefereeLicense,
+    RefereeQuestion,
 )
 
 
@@ -201,6 +203,7 @@ def attempt(request, pk):
         "section": "academy", "attempt": item, "answers": answers, "owner": item.user_id == request.user.pk,
         "badges": BadgeAward.objects.filter(attempt=item).select_related("badge"),
         "ambiguous": RefereeAnswer.Verdict.AMBIGUOUS,
+        "license": RefereeLicense.objects.filter(attempt=item, profile__user=request.user).first() if item.user_id == request.user.pk else None,
     })
 
 
@@ -223,3 +226,50 @@ def attempt_action(request, pk, action):
     else:
         raise Http404
     return redirect("professionals:attempt", item.pk)
+
+
+# ---------------------------------------------------------------- referee accreditation and certificate
+
+@login_required
+def license_status(request):
+    from . import licensing
+
+    profile = ProfessionalProfile.objects.filter(user=request.user, kind=Kind.REFEREE).first()
+    if profile is None:
+        messages.info(request, "سجّل بيانات الحكم واختر مجالك، وبعدها يطلع لك اختبار الشهادة.")
+        return redirect("professionals:edit", "referee")
+    licensing.sync(profile)
+    mine = {row.test_id: row for row in licensing.for_user(request.user)}
+    open_attempts = {a.test_id: a for a in RefereeAttempt.objects.filter(user=request.user, status=RefereeAttempt.Status.IN_PROGRESS)}
+    rows = []
+    for test in licensing.fields().prefetch_related("topics"):
+        row = mine.get(test.pk)
+        rows.append({"test": test, "license": row, "open": open_attempts.get(test.pk), "pool": test.pool().count(),
+                     "state": row.status if row else "new"})
+    rows.sort(key=lambda r: ({"approved": 0, "review": 1, "test": 2, "new": 3, "rejected": 4}[r["state"]], r["test"].order))
+    issued = sum(1 for r in rows if r["state"] == "approved")
+    return render(request, "professionals/license.html", {
+        "section": "academy", "rows": rows, "issued": issued, "profile": profile,
+        "current": 3 if issued else (2 if any(r["license"] and r["license"].attempt_id for r in rows) else 1),
+    })
+
+
+def certificate(request, number):
+    from django.conf import settings
+
+    import segno
+
+    from . import licensing
+    from .models import RefereeLicense
+
+    license = get_object_or_404(RefereeLicense.objects.select_related("profile__user", "test__law_version", "test__role", "attempt"),
+                                number=number)
+    if not licensing.certificate_visible(request.user, license):
+        raise Http404
+    link = request.build_absolute_uri(license.get_certificate_url())
+    return render(request, "professionals/certificate.html", {
+        "license": license, "name": license.profile.user.get_full_name() or license.profile.display_name,
+        "signer": settings.CERTIFICATE_SIGNER_NAME, "signer_title": settings.CERTIFICATE_SIGNER_TITLE,
+        "qr": segno.make(link, error="m").svg_inline(dark="#1b1430", light=None, border=0, scale=3, omitsize=True), "link": link,
+        "owner": request.user.is_authenticated and request.user.pk == license.profile.user_id,
+    })

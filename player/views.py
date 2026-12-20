@@ -165,7 +165,11 @@ def passport(request, username):
         from wallet.models import WalletPass
 
         card = membership(person) if access.is_me else WalletPass.objects.filter(user=person).first()
+    from wallet import designs
+
+    design = designs.resolve(card.design if card else designs.DEFAULT)
     return render(request, "player/passport.html", {
+        "design": design,
         "section": "passport" if access.is_me else "",
         "person": person,
         "access": access,

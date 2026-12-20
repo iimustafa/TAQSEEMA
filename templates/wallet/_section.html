@@ -7,7 +7,8 @@
   </div>
 
   <div class="wallet__body">
-    <div class="wallet-pass" aria-label="معاينة البطاقة">
+    <div class="wallet-pass" aria-label="معاينة البطاقة" data-design="{{ wallet.design }}" data-design-target>
+      <canvas class="wallet-pass__scene" data-tq-scene aria-hidden="true"></canvas>
       <div class="wallet-pass__top">
         <img src="{% static 'img/logo-mark.svg' %}?v=2" alt="" width="30" height="30">
         <b class="wallet-pass__brand">TAQSEEMA</b>
@@ -27,12 +28,30 @@
         {% if card.rating is not None %}<div><dt>التقييم</dt><dd class="num">{{ card.rating }}</dd></div>{% endif %}
       </dl>
       <div class="wallet-pass__code">
-        <img src="{{ wallet.qr }}" alt="رمز بطاقة اللاعب" width="96" height="96">
+        <span class="wallet-pass__qr"><img src="{{ wallet.qr }}" alt="رمز بطاقة اللاعب" width="104" height="104" data-design-qr><img class="wallet-pass__qr-mark" src="{% static 'img/logo-mark.svg' %}?v=2" alt=""></span>
         <span class="num" dir="ltr">{{ card.serial }}</span>
       </div>
     </div>
 
     <div class="wallet__side">
+      <form class="pd-pick" method="post" action="{% url 'wallet_me:design' %}" data-design-form>{% csrf_token %}
+        <fieldset>
+          <legend>اختر تصميم جوازك</legend>
+          <small class="field__help">كل تصميم خلفية تفاعلية مختلفة تتحرك مع الماوس أو لمسك. يتغير معه جوازك والرمز، واللي يصوّر الرمز يفتح له جوازك بنفس التصميم بصفحة كاملة.</small>
+          <div class="pd-pick__grid">
+            {% for key, label in wallet.designs %}
+            <label class="pd-pick__opt">
+              <input type="radio" name="design" value="{{ key }}"{% if wallet.design == key %} checked{% endif %}>
+              <span class="pd-pick__swatch" aria-hidden="true"><canvas data-tq-scene="{{ key }}"></canvas></span>
+              <span class="pd-pick__lbl">{{ label }}</span>
+            </label>
+            {% endfor %}
+          </div>
+          <button type="submit" class="btn btn--sm btn--ghost pd-pick__save">احفظ التصميم</button>
+          <small class="pd-pick__status muted" data-design-status role="status"></small>
+        </fieldset>
+      </form>
+
       <dl class="wallet__facts">
         <div><dt>رقم العضوية</dt><dd class="num" dir="ltr">{{ card.serial }}</dd></div>
       </dl>

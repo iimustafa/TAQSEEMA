@@ -31,6 +31,8 @@ urlpatterns = [
     path("recordings/<int:pk>/<str:action>/", views_academy.recording_action, name="recording_action"),
     # Referee academy
     path("academy/referee/", views_academy.referee_home, name="referee"),
+    path("academy/referee/license/", views_academy.license_status, name="license"),
+    path("certificates/<str:number>/", views_academy.certificate, name="certificate"),
     path("academy/referee/<int:pk>/start/", views_academy.referee_start, name="referee_start"),
     path("academy/referee/attempts/<int:pk>/", views_academy.attempt, name="attempt"),
     path("academy/referee/attempts/<int:pk>/<str:action>/", views_academy.attempt_action, name="attempt_action"),

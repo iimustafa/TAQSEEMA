@@ -8,6 +8,8 @@ import secrets
 from django.conf import settings
 from django.db import models
 
+from . import designs
+
 ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"  # no 0/O, 1/I: easy to read out loud
 
 
@@ -27,6 +29,8 @@ class WalletPass(models.Model):
     serial = models.CharField("رقم العضوية", max_length=20, unique=True, default=new_serial, editable=False)
     # Secret part of the home-screen card link (/wallet/card/<serial>/<card_key>/). Resetting it retires old links.
     card_key = models.CharField(max_length=64, default=new_token, editable=False)
+    # The look of the card (see wallet/designs.py). Each design is a different interactive scene.
+    design = models.CharField("تصميم البطاقة", max_length=12, default=designs.DEFAULT, choices=designs.CHOICES)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

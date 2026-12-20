@@ -1,0 +1,63 @@
+{% extends "player/base.html" %}
+{% block title %}شهادات التحكيم | تقسيمة{% endblock %}
+{% block panel %}
+<div class="o-head">
+  <div><h1 class="d o-title">شهاداتك كحكم</h1><span class="muted">{{ profile.display_name }} · {% if issued %}<span class="num">{{ issued }}</span> {% if issued == 1 %}شهادة{% else %}شهادات{% endif %}{% else %}ما عندك شهادة للحين{% endif %}</span></div>
+  <div class="head-row__actions"><a class="btn btn--ghost" href="{% url 'professionals:edit' 'referee' %}">بيانات الحكم</a></div>
+</div>
+
+<ol class="lic-steps lic-steps--3" style="--at: {{ current }}">
+  <li class="is-done"><span class="num">1</span><b>بيانات الحكم</b><small>سجّلتها</small></li>
+  <li class="{% if current > 2 %}is-done{% else %}is-now{% endif %}"><span class="num">2</span><b>اختبار المجال</b><small>النجاح من 70% وفوق</small></li>
+  <li class="{% if current == 3 %}is-done is-gold{% endif %}"><span class="num">3</span><b>الشهادة</b><small>تصدر لك فورًا</small></li>
+</ol>
+
+<div class="lic-fields">
+  {% for r in rows %}
+  {% with t=r.test l=r.license %}
+  <section class="card lic-field lic-field--{{ r.state }}" id="field-{{ t.pk }}">
+    <header class="lic-field__head">
+      <span class="lic-field__icon" aria-hidden="true">{% if r.state == "approved" %}🏅{% elif r.state == "review" %}⏳{% elif r.state == "rejected" %}⛔{% elif l and l.attempt %}↺{% else %}⚑{% endif %}</span>
+      <div>
+        <h2 class="card__title">{{ t.role|default:t }}</h2>
+        <small class="muted">{{ t.law_version }}</small>
+      </div>
+      <span class="lic-field__badge">{% if r.state == "approved" %}الشهادة صادرة{% elif r.state == "review" %}عند المراجعة{% elif r.state == "rejected" %}مسحوبة{% elif l and l.attempt %}ما اجتزت للحين{% elif l %}مجالك{% else %}متاح{% endif %}</span>
+    </header>
+
+    {% if r.state == "approved" %}
+      <p class="muted">رقم الشهادة <b class="num" dir="ltr">{{ l.number }}</b> · صدرت {{ l.issued_at|date:"j F Y" }}{% if l.attempt.score is not None %} · نتيجتك <b class="num">{{ l.attempt.score|floatformat:"0" }}%</b>{% endif %}</p>
+      <div class="row-actions"><a class="btn" href="{{ l.get_certificate_url }}">افتح الشهادة واطبعها</a>{% if l.attempt %}<a class="btn btn--ghost" href="{% url 'professionals:attempt' l.attempt.pk %}">إجاباتك</a>{% endif %}</div>
+    {% elif r.state == "review" %}
+      <p class="muted">فيه إجابات تنتظر مراجعة بشرية. أول ما تخلص المراجعة، لو اجتزت، تصدر شهادتك لحالها ويوصلك إشعار.</p>
+      {% if l.attempt %}<div class="row-actions"><a class="btn btn--ghost" href="{% url 'professionals:attempt' l.attempt.pk %}">شوف إجاباتك</a></div>{% endif %}
+    {% elif r.state == "rejected" %}
+      <p class="muted">{{ l.note|default:"سحبت الإدارة هالشهادة." }}</p>
+    {% else %}
+      {% if l and l.attempt %}<p class="muted">آخر محاولة: <b class="num">{{ l.attempt.score|floatformat:"0" }}%</b> والنجاح من <span class="num">{{ t.pass_score }}%</span>. راجع القوانين تحت وأعد.</p>{% else %}<p class="muted">{{ t.description|default:"أسئلة على قوانين اللعبة في هالمجال." }}</p>{% endif %}
+      <ul class="lic-facts">
+        <li><b class="num">{{ t.question_count }}</b><small>سؤال</small></li>
+        <li><b class="num">{% if t.time_limit_minutes %}{{ t.time_limit_minutes }}{% else %}∞{% endif %}</b><small>دقيقة</small></li>
+        <li><b class="num">{{ t.pass_score }}%</b><small>للنجاح</small></li>
+      </ul>
+      {% if r.open %}
+        <a class="btn" href="{% url 'professionals:attempt' r.open.pk %}">كمّل الاختبار ←</a>
+      {% elif r.pool %}
+        <form method="post" action="{% url 'professionals:referee_start' t.pk %}">{% csrf_token %}<button class="btn{% if not l %} btn--ghost{% endif %}" type="submit">{% if l and l.attempt %}أعد الاختبار{% else %}ابدأ الاختبار{% endif %} ←</button></form>
+      {% else %}
+        <p class="field__error">بنك الأسئلة لهالمجال فاضي للحين.</p>
+      {% endif %}
+      <details class="lic-field__laws">
+        <summary>القوانين اللي يغطيها</summary>
+        <ul class="lic-laws">
+          {% for topic in t.topics.all %}<li>{% if topic.reference_url %}<a href="{{ topic.reference_url }}" target="_blank" rel="noopener">{{ topic.name }} ↗</a>{% else %}{{ topic.name }}{% endif %}</li>{% endfor %}
+        </ul>
+      </details>
+    {% endif %}
+  </section>
+  {% endwith %}
+  {% endfor %}
+</div>
+
+<p class="field__help">كل مجال له شهادته. تصدر الشهادة باسمك أول ما تجتاز اختباره، وتقدر تفتحها وتطبعها في أي وقت. هالشهادة اعتماد داخلي من منصة تقسيمة، مو رخصة تحكيم من اتحاد كرة القدم.</p>
+{% endblock %}

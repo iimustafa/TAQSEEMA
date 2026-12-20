@@ -11,7 +11,11 @@
       d.setAttribute("data-theme-pref", pref);
       d.setAttribute("data-theme", pref === "system" ? (sys && sys.matches ? "light" : "dark") : pref);
       // Arriving from a link inside the site: keep the page-change screen up until this page is ready.
-      try { if (sessionStorage.getItem("km-nav") === "1") { d.classList.add("km-arriving"); sessionStorage.removeItem("km-nav"); } } catch (e) {}
+      try {
+        var navAt = Number(sessionStorage.getItem("km-nav"));
+        sessionStorage.removeItem("km-nav");
+        if (navAt && Date.now() - navAt < 10000) { d.classList.add("km-arriving"); d.setAttribute("data-nav-at", navAt); }
+      } catch (e) {}
     })();
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -28,7 +32,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700;800;900&family=Oswald:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'css/site.css' %}?v=35">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}?v=48">
   {% block head %}{% endblock %}
 </head>
 <body class="{% block body_class %}{% endblock %}">
@@ -56,7 +60,7 @@
 
   {% if user.is_authenticated and not user.is_stadium_owner and not user.is_scout and section != "assistant" %}{% include "assistant/_widget.html" %}{% endif %}
 
-  <script src="{% static 'js/site.js' %}?v=13" defer></script>
+  <script src="{% static 'js/site.js' %}?v=18" defer></script>
   <script src="{% static 'js/pwa.js' %}?v=1" defer></script>
 </body>
 </html>

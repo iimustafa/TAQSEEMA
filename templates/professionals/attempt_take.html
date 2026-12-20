@@ -3,38 +3,58 @@
 {% block panel %}
 <div class="o-head">
   <div><h1 class="d o-title">{{ attempt.test }}</h1><span class="muted">{{ attempt.law_version }}</span></div>
-  {% if attempt.deadline %}<span class="tag tag--dark" data-deadline="{{ attempt.deadline|date:'c' }}">الوقت المتبقي <b class="num" data-left>—</b></span>{% endif %}
+  {% if attempt.deadline %}
+  <div class="qz-clock" data-deadline="{{ attempt.deadline|date:'c' }}" data-started="{{ attempt.started_at|date:'c' }}" role="timer" aria-label="الوقت المتبقي">
+    <svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19"/><circle class="qz-clock__fill" cx="22" cy="22" r="19"/></svg>
+    <b class="num" data-left>—</b>
+  </div>
+  {% endif %}
 </div>
-<form method="post" class="form" data-attempt>
+
+<form method="post" class="form qz" data-attempt data-quiz>
   {% csrf_token %}
+  <div class="qz-bar" aria-hidden="true">
+    <div class="qz-bar__track"><span class="qz-bar__fill" data-quiz-fill></span></div>
+    <ol class="qz-dots" data-quiz-dots>{% for a in answers %}<li><button type="button" data-quiz-go="{{ forloop.counter0 }}" tabindex="-1">{{ forloop.counter }}</button></li>{% endfor %}<li><button type="button" data-quiz-go="{{ answers|length }}" tabindex="-1">✓</button></li></ol>
+  </div>
+
   {% for a in answers %}
-  <article class="card">
-    <div class="card__head"><h2 class="card__title">سؤال <span class="num">{{ forloop.counter }}</span></h2><small class="muted">{{ a.question.topic }} · {{ a.question.get_difficulty_display }}</small></div>
+  <article class="card qz-q" data-quiz-q aria-labelledby="q{{ a.pk }}-title">
+    <div class="card__head">
+      <h2 class="card__title" id="q{{ a.pk }}-title">سؤال <span class="num">{{ forloop.counter }}</span><span class="muted qz-of"> من <span class="num">{{ answers|length }}</span></span></h2>
+      <small class="qz-meta"><span>{{ a.question.topic }}</span><span class="qz-diff qz-diff--{{ a.question.difficulty }}">{{ a.question.get_difficulty_display }}</span></small>
+    </div>
     {% if a.question.kind == video_kind and a.question.video %}<video controls playsinline preload="metadata" src="{% url 'professionals:question_video' a.question.pk %}" style="width:100%" controlslist="nodownload"></video>{% endif %}
-    <p>{{ a.question.prompt|linebreaksbr }}</p>
-    <fieldset class="field">
+    <p class="qz-prompt">{{ a.question.prompt|linebreaksbr }}</p>
+    <fieldset class="field qz-choices">
       <legend class="sr-only">الخيارات</legend>
-      {% for c in a.question.choices.all %}<label class="check"><input type="radio" name="choice-{{ a.pk }}" value="{{ c.pk }}"{% if a.choice_id == c.pk %} checked{% endif %}> <span>{{ c.text }}</span></label>{% endfor %}
+      {% for c in a.question.choices.all %}
+      <label class="qz-choice">
+        <input type="radio" name="choice-{{ a.pk }}" value="{{ c.pk }}"{% if a.choice_id == c.pk %} checked{% endif %}>
+        <span class="qz-choice__key num" aria-hidden="true">{{ forloop.counter }}</span>
+        <span class="qz-choice__text">{{ c.text }}</span>
+      </label>
+      {% endfor %}
     </fieldset>
     {% if a.question.kind == video_kind %}
     <div class="field"><label for="why-{{ a.pk }}">اشرح قرارك: وش القانون؟ ليش؟ وش العقوبة وكيف تستأنف اللعب؟</label><textarea id="why-{{ a.pk }}" name="why-{{ a.pk }}" rows="3" maxlength="1500">{{ a.explanation }}</textarea></div>
     {% endif %}
+    <div class="qz-nav">
+      <button type="button" class="btn btn--ghost btn--sm" data-quiz-prev{% if forloop.first %} disabled{% endif %}>→ السابق</button>
+      <small class="muted qz-keys">اختر بالأرقام 1–4 · تنقّل بالأسهم</small>
+      <button type="button" class="btn btn--sm" data-quiz-next>{% if forloop.last %}راجع وسلّم{% else %}التالي ←{% endif %}</button>
+    </div>
   </article>
   {% endfor %}
-  <div class="form__actions"><a class="btn btn--ghost" href="{% url 'professionals:referee' %}">اطلع (المحاولة تبقى مفتوحة)</a><button class="btn" type="submit" onclick="return confirm('تسلّم إجاباتك؟ ما تقدر تعدّلها بعدين.')">سلّم</button></div>
+
+  <article class="card qz-q qz-review" data-quiz-q data-quiz-review>
+    <h2 class="card__title">قبل ما تسلّم</h2>
+    <p class="muted" data-quiz-summary></p>
+    <ol class="qz-grid" data-quiz-grid>{% for a in answers %}<li><button type="button" data-quiz-go="{{ forloop.counter0 }}"><span class="num">{{ forloop.counter }}</span></button></li>{% endfor %}</ol>
+    <div class="form__actions qz-submit">
+      <a class="btn btn--ghost" href="{% url 'professionals:referee' %}">اطلع (المحاولة تبقى مفتوحة)</a>
+      <button class="btn" type="submit" data-quiz-submit>سلّم الإجابات</button>
+    </div>
+  </article>
 </form>
-{% if attempt.deadline %}
-<script>
-(function () {
-  var box = document.querySelector("[data-deadline]"); if (!box) return;
-  var end = new Date(box.dataset.deadline).getTime(), out = box.querySelector("[data-left]");
-  function tick() {
-    var left = Math.max(0, Math.floor((end - Date.now()) / 1000));
-    out.textContent = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");
-    if (left <= 0) { clearInterval(t); document.querySelector("[data-attempt]").submit(); }
-  }
-  var t = setInterval(tick, 1000); tick();
-})();
-</script>
-{% endif %}
 {% endblock %}

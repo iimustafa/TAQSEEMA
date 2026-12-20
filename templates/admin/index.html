@@ -1,0 +1,70 @@
+{% extends "admin/index.html" %}
+{% load i18n %}
+{# Admin home: headline numbers, then everything waiting for a staff decision, then the apps. #}
+
+{% block content %}
+<div id="content-main" class="km-home">
+  <section class="km-hello">
+    <div>
+      <span class="km-eyebrow">لوحة الإدارة</span>
+      <h1 class="km-title">هلا {% firstof user.get_short_name user.get_username %} 👋</h1>
+      <p class="km-muted">{% if km_todo_total %}عندك <b class="km-num">{{ km_todo_total }}</b> شي ينتظر قرارك.{% else %}ما فيه شي ينتظر قرارك الحين. كل شي تمام ✅{% endif %}</p>
+    </div>
+    <a class="km-btn km-btn--ghost" href="{{ site_url|default:'/' }}">افتح الموقع ↗</a>
+  </section>
+
+  <section class="km-kpis" aria-label="أرقام سريعة">
+    {% for k in km_kpis %}
+      {% if k.url %}<a class="km-kpi" href="{{ k.url }}">{% else %}<div class="km-kpi">{% endif %}
+        <b class="km-num">{{ k.value }}</b>
+        <span>{{ k.label }}</span>
+        <small>{{ k.sub }}</small>
+      {% if k.url %}</a>{% else %}</div>{% endif %}
+    {% endfor %}
+  </section>
+
+  {% if km_todo %}
+  <section class="km-todo" aria-labelledby="km-todo-title">
+    <h2 id="km-todo-title" class="km-h2">يحتاج إجراء منك</h2>
+    <div class="km-todo__grid">
+      {% for t in km_todo %}
+        <a class="km-task{% if t.count %} is-due{% endif %}" href="{{ t.url }}">
+          <i aria-hidden="true">{{ t.icon }}</i>
+          <span><b>{{ t.title }}</b><small>{{ t.hint }}</small></span>
+          <em class="km-num">{{ t.count }}</em>
+        </a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if km_ref %}
+  <section class="km-ref" aria-labelledby="km-ref-title">
+    <div class="km-ref__head">
+      <h2 id="km-ref-title" class="km-h2">أكاديمية التحكيم</h2>
+      <span class="km-muted">{% if km_ref.version %}{{ km_ref.version }}{% else %}ما فيه إصدار قوانين حالي{% endif %}</span>
+    </div>
+    <div class="km-ref__stats">
+      <a href="{{ km_ref.links.questions }}"><b class="km-num">{{ km_ref.questions }}</b><span>سؤال معتمد</span></a>
+      <a href="{{ km_ref.links.tests }}"><b class="km-num">{{ km_ref.tests }}</b><span>اختبار منشور</span></a>
+      <a href="{{ km_ref.links.licenses }}"><b class="km-num">{{ km_ref.approved }}</b><span>شهادة صادرة</span></a>
+    </div>
+    <div class="km-ref__cols">
+      <div>
+        <h3>المراجع الرسمية</h3>
+        <ul class="km-ref__links">{% for label, url in km_ref.sources %}<li><a href="{{ url }}" target="_blank" rel="noopener">{{ label }} ↗</a></li>{% endfor %}</ul>
+      </div>
+      <div>
+        <h3>القوانين الـ١٧ <a class="km-ref__more" href="{{ km_ref.links.topics }}">كل المواضيع ←</a></h3>
+        <ul class="km-ref__laws">{% for t in km_ref.topics %}<li><a href="{{ t.reference_url }}" target="_blank" rel="noopener" title="{{ t.name }}">{{ t.name }}</a></li>{% endfor %}</ul>
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  <h2 class="km-h2">الأقسام</h2>
+  <div class="app-list">
+    {% include "admin/app_list.html" with app_list=app_list show_changelinks=True %}
+  </div>
+</div>
+{% endblock %}
