@@ -24,7 +24,7 @@
 
 {% for t in items %}
   <a class="tr-row card" href="{{ t.get_absolute_url }}">
-    <span class="tr-row__icon" aria-hidden="true">♜</span>
+    <span class="tr-row__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4h10v3a5 5 0 0 1-10 0zM7 5H4v1a3 3 0 0 0 3 3M17 5h3v1a3 3 0 0 1-3 3M12 12v4M8.5 20h7M9.5 16h5l.5 4h-6z"/></svg></span>
     <span class="tr-row__main">
       <b>{{ t.name }}</b>
       <small class="muted">{% if t.status != "open" and show != "finished" %}{{ t.get_status_display }} · {% endif %}{{ t.city }}{% if t.stadium %} · {{ t.stadium.name }}{% endif %} · {{ t.get_size_display }} · تبدأ {{ t.starts_on|date:"j F" }}</small>
@@ -32,7 +32,7 @@
     <span class="tr-row__meta">
       {% if t.status == "cancelled" %}<span class="tag tag--xs tag--dark">ملغية</span>
       {% elif show == "finished" and t.champion %}<span>🏆 {{ t.champion.team.name }}</span>
-      {% else %}<span><span class="num">{{ t.teams }} / {{ t.max_teams }}</span> فريق</span>{% if t.entry_fee %}<small class="muted"><span class="num">{{ t.entry_fee|floatformat:"-2" }}</span> ر.س للفريق</small>{% endif %}{% endif %}
+      {% else %}<span><span class="num">{{ t.teams }} / {{ t.max_teams }}</span> فريق</span><span class="tr-row__fill" data-fill="{{ t.teams }}" data-of="{{ t.max_teams }}" aria-hidden="true"><i></i></span>{% if t.entry_fee %}<small class="muted"><span class="num">{{ t.entry_fee|floatformat:"-2" }}</span> ر.س للفريق</small>{% endif %}{% endif %}
     </span>
   </a>
 {% empty %}
