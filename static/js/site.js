@@ -570,3 +570,92 @@
     setTimeout(function () { if (!e.defaultPrevented) show(); }, 0);
   });
 })();
+
+(function () {
+  var root = document.body;
+  if (!root || !root.classList.contains("player-page")) return;
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function slide(box, pillClass, axis) {
+    var on = box.querySelector(".is-on");
+    if (!on) return;
+    var pill = document.createElement("span");
+    pill.className = pillClass;
+    box.prepend(pill);
+    box.classList.add("has-pill");
+    function place(el) {
+      if (axis === "y") { pill.style.height = el.offsetHeight + "px"; pill.style.transform = "translateY(" + el.offsetTop + "px)"; }
+      else { pill.style.width = el.offsetWidth + "px"; pill.style.transform = "translateX(" + el.offsetLeft + "px)"; }
+    }
+    place(on);
+    box.querySelectorAll("a").forEach(function (a) {
+      a.addEventListener("mouseenter", function () { place(a); });
+      a.addEventListener("focus", function () { place(a); });
+      a.addEventListener("click", function () { on = a; place(a); });
+    });
+    box.addEventListener("mouseleave", function () { place(on); });
+    window.addEventListener("resize", function () { place(on); });
+  }
+  document.querySelectorAll(".player-page .o-nav").forEach(function (n) { slide(n, "o-nav__pill", "y"); });
+  document.querySelectorAll(".player-page .tabs").forEach(function (n) { slide(n, "tabs__pill", "x"); });
+
+  var greet = document.querySelector("[data-greet]");
+  if (greet) {
+    var h = new Date().getHours();
+    greet.textContent = h < 5 ? "سهرة سعيدة" : h < 12 ? "صباح الخير" : h < 17 ? "يعطيك العافية" : "مساء الخير";
+  }
+
+  var cd = document.querySelector("[data-countdown]");
+  if (cd) {
+    var at = new Date(cd.dataset.countdown);
+    var tick = function () {
+      var ms = at - new Date();
+      if (isNaN(ms) || ms <= 0) { cd.hidden = true; return; }
+      var d = Math.floor(ms / 864e5), hr = Math.floor(ms / 36e5) % 24, mn = Math.floor(ms / 6e4) % 60;
+      cd.textContent = "باقي " + (d ? d + " يوم و " + hr + " ساعة" : hr ? hr + " ساعة و " + mn + " دقيقة" : mn + " دقيقة");
+      cd.classList.toggle("is-soon", ms < 3 * 36e5);
+      cd.hidden = false;
+    };
+    tick();
+    setInterval(tick, 30000);
+  }
+
+  var io = "IntersectionObserver" in window && !reduce ? new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      io.unobserve(e.target);
+      e.target.classList.add("is-up");
+      e.target.dispatchEvent(new CustomEvent("rise"));
+    });
+  }, { threshold: .1 }) : null;
+
+  function count(el) {
+    var raw = el.textContent.trim(), m = raw.match(/^(\d+)(?:([.,])(\d+))?$/);
+    if (!m || reduce) return;
+    var to = parseFloat(m[1] + "." + (m[3] || "0")), dec = m[3] ? m[3].length : 0, t0 = performance.now();
+    (function step(now) {
+      var k = Math.min(1, (now - t0) / 1200), v = to * (1 - Math.pow(1 - k, 3));
+      el.textContent = dec ? v.toFixed(dec).replace(".", m[2]) : Math.round(v);
+      if (k < 1) requestAnimationFrame(step); else el.textContent = raw;
+    })(t0);
+  }
+
+  var items = document.querySelectorAll(".o-main .strip > div, .o-main .card, .o-main .empty-box");
+  items.forEach(function (el, i) {
+    var nums = el.parentElement.classList.contains("strip") ? el.querySelectorAll("b.num") : [];
+    var fills = el.querySelectorAll("[data-fill]");
+    function go() {
+      nums.forEach(count);
+      fills.forEach(function (f) {
+        var p = Math.min(100, 100 * (+f.dataset.fill || 0) / (+f.dataset.of || 1));
+        f.classList.toggle("is-hot", p >= 75);
+        requestAnimationFrame(function () { f.style.setProperty("--w", p + "%"); });
+      });
+    }
+    if (!io) { go(); return; }
+    el.classList.add("js-rise");
+    el.style.setProperty("--rise", Math.min(i, 8) * 0.05 + "s");
+    el.addEventListener("rise", go, { once: true });
+    io.observe(el);
+  });
+})();
