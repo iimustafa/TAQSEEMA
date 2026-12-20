@@ -199,6 +199,7 @@ Approves stadiums and scouts, moderates reviews, and manages every model from a 
 - Stats, form, achievements and match history
 - Public, members-only or private
 - Home-screen card with a QR code
+- Six animated designs in Taqseema's colours; the QR opens the card full screen
 
 </td>
 </tr>
@@ -223,7 +224,8 @@ Approves stadiums and scouts, moderates reviews, and manages every model from a 
 
 #### 🎙️ Sports professionals
 - Photographer portfolios with albums
-- Commentator and referee academies with internal skill badges (never official licences)
+- Commentator and referee academies with internal skill badges
+- A Taqseema referee certificate the moment a test is passed, one per field (never an official licence)
 - Hiring requests and reviews
 
 </td>
@@ -243,6 +245,14 @@ Approves stadiums and scouts, moderates reviews, and manages every model from a 
 | <img src="docs/screenshots/tournament.jpg" alt="Tournament"> | <img src="docs/screenshots/market.jpg" alt="Marketplace"> | <img src="docs/screenshots/passport.jpg" alt="Player passport"> |
 | **Ready-made kits** | **Kit designer** | **Sign in** |
 | <img src="docs/screenshots/kits.jpg" alt="Kits"> | <img src="docs/screenshots/kit-editor.jpg" alt="Kit editor"> | <img src="docs/screenshots/login.jpg" alt="Login"> |
+| **Choosing a passport design** | **Referee certificates** | |
+| <img src="docs/screenshots/passport-designs.jpg" alt="Passport design picker"> | <img src="docs/screenshots/referee-license.jpg" alt="Referee certificates by field"> | |
+
+**Scanning the passport QR:** the card opens full screen, and its background moves with the phone.
+
+| Taqseema | Violet | Sand |
+|---|---|---|
+| <img src="docs/screenshots/card-signature.jpg" alt="Passport card, Taqseema design" width="260"> | <img src="docs/screenshots/card-stripes.jpg" alt="Passport card, violet design" width="260"> | <img src="docs/screenshots/card-sand.jpg" alt="Passport card, sand design" width="260"> |
 
 <details>
 <summary><b>Themes and phone layout</b></summary>
