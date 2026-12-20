@@ -274,9 +274,7 @@ def stadium_bookings(request, pk):
 
 # Homepage video banner: short muted clips under free licences (credits in static/video/CREDITS.md).
 HERO_CLIPS = [
-    {"video": "video/hero-training.mp4", "poster": "video/hero-training.jpg", "label": "تمرين على الملعب"},
-    {"video": "video/hero-match.mp4", "poster": "video/hero-match.jpg", "label": "مباراة على عشب صناعي"},
-    {"video": "video/hero-touch.mp4", "poster": "video/hero-touch.jpg", "label": "لمسة كورة"},
+    {"video": "video/Header.mp4", "poster": "video/Header-poster.jpg", "label": "ممر الملعب تحت الأضواء"},
 ]
 
 
@@ -294,7 +292,6 @@ def home(request):
         "hero_clips": HERO_CLIPS,
         "pulse": home_data.pulse(),
         "live": home_data.live_now(),
-        "results": home_data.latest_results(),
         "table": home_data.standings(),
         "board": home_data.city_board(),
         "role_cards": role_cards(request.user),

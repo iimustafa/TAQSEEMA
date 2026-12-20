@@ -11,6 +11,17 @@ from stadiums.views import home
 admin.site.site_header = "إدارة تقسيمة"
 admin.site.site_title = "تقسيمة"
 admin.site.index_title = "لوحة التحكم"
+_admin_index = admin.site.index
+
+
+def _admin_home(request, extra_context=None):
+    """The admin home with Taqseema's headline numbers and the list of things waiting for a staff decision."""
+    from accounts.admin_dashboard import context
+
+    return _admin_index(request, {**context(request), **(extra_context or {})})
+
+
+admin.site.index = _admin_home
 
 urlpatterns = [
     path("", home, name="home"),

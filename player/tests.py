@@ -34,7 +34,7 @@ class PlayerAreaTests(TestCase):
     def test_home(self):
         self.client.force_login(self.player)
         response = self.client.get(reverse("player:home"))
-        self.assertContains(response, "أهلًا، محمد")
+        self.assertContains(response, "<span data-greet>أهلًا</span>، محمد")
         self.assertContains(response, "جاهز لمباراتك القادمة؟")
         self.assertContains(response, "جمّع الربع، وابدأ التقسيمة")
 

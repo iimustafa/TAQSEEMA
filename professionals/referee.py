@@ -208,6 +208,9 @@ def _finish(attempt):
         notify_many(routing.admins(), Notification.Kind.ADMIN, "فيه اختبار تحكيم ينتظر مراجعتك",
                     f"{attempt.user} — {attempt.test}.", f"/admin/professionals/refereeattempt/{attempt.pk}/change/",
                     key=f"ref-attempt-{attempt.pk}-admin")
+    from . import licensing
+
+    licensing.attach(attempt)
     return attempt
 
 

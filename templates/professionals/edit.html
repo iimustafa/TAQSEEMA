@@ -12,6 +12,21 @@
     <div class="form__row">{% include "partials/field.html" with field=form.service_cities %}{% include "partials/field.html" with field=form.years_experience %}</div>
     {% include "partials/field.html" with field=form.bio %}
     {% include "partials/field.html" with field=form.specialties %}
+    {% if pro %}{% for l in pro.licenses.all %}{% if l.status == "approved" %}<p class="lic-done">🏅 عندك شهادة <b>{{ l.test.role|default:l.test }}</b> · <a href="{{ l.get_certificate_url }}">افتحها</a></p>{% endif %}{% endfor %}{% endif %}
+    {% if form.license_test %}
+    <fieldset class="field lic-pick">
+      <legend>{{ form.license_test.label }}</legend>
+      <small class="field__help">{{ form.license_test.help_text }}</small>
+      <div class="lic-pick__grid">
+        {% for radio in form.license_test %}
+        {% with t=radio.data.value.instance %}
+        <label class="lic-pick__opt">{{ radio.tag }}<span class="lic-pick__txt"><b>{{ radio.choice_label }}</b><small><span class="num">{{ t.question_count }}</span> أسئلة · <span class="num">{{ t.time_limit_minutes|default:"—" }}</span> دقيقة · النجاح <span class="num">{{ t.pass_score }}%</span></small></span></label>
+        {% endwith %}
+        {% endfor %}
+      </div>
+      {% for error in form.license_test.errors %}<p class="field__error">{{ error }}</p>{% endfor %}
+    </fieldset>
+    {% endif %}
     {% if form.languages %}{% include "partials/field.html" with field=form.languages %}{% endif %}
     {% include "partials/field.html" with field=form.competitions %}
     <div class="form__row">{% include "partials/field.html" with field=form.availability %}{% include "partials/field.html" with field=form.availability_note %}</div>

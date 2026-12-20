@@ -1,0 +1,45 @@
+{% extends "admin/base.html" %}
+{% load static %}
+{# Taqseema's look for the Django admin: the site's logo, fonts and colours (static/css/admin.css). #}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:"تقسيمة" }}{% endblock %}
+
+{% block extrahead %}
+  {{ block.super }}
+  <link rel="icon" href="{% static 'img/logo-mark.svg' %}?v=2" type="image/svg+xml">
+  <meta name="theme-color" content="#07060B">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/admin.css' %}?v=7">
+  <script>
+    // First visit to the admin: follow the theme chosen on the site (dark unless it was light or sand).
+    (function () {
+      try {
+        if (!localStorage.getItem("theme")) {
+          var site = localStorage.getItem("km-theme");
+          document.documentElement.dataset.theme = (site === "light" || site === "sand") ? "light" : "dark";
+        }
+      } catch (e) {}
+    })();
+  </script>
+{% endblock %}
+
+{% block branding %}
+<div id="site-name">
+  <a class="km-brand" href="{% url 'admin:index' %}">
+    <img src="{% static 'img/logo-mark.svg' %}?v=2" alt="" width="34" height="34">
+    <span class="km-brand__words"><b>تقسيمة</b><small dir="ltr">TAQSEEMA</small></span>
+    <span class="km-brand__tag">لوحة الإدارة</span>
+  </a>
+</div>
+{% if user.is_anonymous %}
+  {% include "admin/color_theme_toggle.html" %}
+{% endif %}
+{% endblock %}
+
+{% block welcome-msg %}
+  <span class="km-user"><span class="km-user__avatar">{{ user.get_short_name|default:user.get_username|slice:":1" }}</span>{% firstof user.get_short_name user.get_username %}</span>
+{% endblock %}
+
+{% block nav-global %}{% endblock %}

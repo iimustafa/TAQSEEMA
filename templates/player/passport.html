@@ -1,15 +1,63 @@
 {% extends "player/base.html" %}
+{% load static %}
 
 {% block title %}جواز اللاعب: {{ person.get_full_name|default:person.username }} | تقسيمة{% endblock %}
 {% block head %}
 <meta property="og:title" content="جواز اللاعب: {{ person.get_full_name|default:person.username }} | تقسيمة">
 {% if access.stats %}<meta property="og:description" content="{{ stats.played }} مباراة · {{ stats.mvp }} MVP{% if stats.rating is not None %} · تقييم {{ stats.rating }}{% endif %}">{% endif %}
 {% if not access.is_me %}<meta name="robots" content="noindex">{% endif %}
+<script src="{% static 'js/passport-scenes.js' %}?v=4" defer></script>
 {% endblock %}
 
 {% block panel %}
 {% with p=person.profile %}
-<article class="passport-card" aria-label="جواز اللاعب">
+<div class="fut-wrap" data-fut-wrap>
+  <button type="button" class="fut fut--{% if access.stats and stats.rating is not None %}{% if stats.rating >= 4.3 %}gold{% elif stats.rating >= 3.5 %}silver{% else %}bronze{% endif %}{% else %}base{% endif %}" data-fut aria-label="بطاقة اللاعب، اضغط تقلبها">
+    <span class="fut__inner">
+      <span class="fut__face fut__front">
+        <span class="fut__shine" aria-hidden="true"></span>
+        <span class="fut__top">
+          <span class="fut__ovr num">{% if access.stats and stats.rating is not None %}{{ stats.rating }}{% else %}—{% endif %}</span>
+          <span class="fut__pos">{% if p.position == "gk" %}GK{% elif p.position == "def" %}DEF{% elif p.position == "mid" %}MID{% elif p.position == "fwd" %}FWD{% else %}TQ{% endif %}</span>
+          <span class="fut__lvl" aria-label="المستوى {{ p.skill_level }} من 5">{% for i in "12345" %}<i{% if forloop.counter <= p.skill_level %} class="on"{% endif %}></i>{% endfor %}</span>
+        </span>
+        <span class="fut__photo">{% if p.avatar %}<img src="{{ p.avatar.url }}" alt="">{% else %}<b>{{ person.initials }}</b>{% endif %}</span>
+        <span class="fut__name">{{ person.get_full_name|default:person.username }}</span>
+        {% if access.stats %}
+        <span class="fut__stats">
+          <span><b class="num" data-count-to="{{ stats.played }}">{{ stats.played }}</b><small>مباراة</small></span>
+          <span><b class="num" data-count-to="{{ stats.mvp }}">{{ stats.mvp }}</b><small>MVP</small></span>
+          <span><b class="num">{% if stats.attendance is not None %}{{ stats.attendance }}%{% else %}—{% endif %}</b><small>حضور</small></span>
+          <span><b class="num">{% if record.tracked %}{{ record.goals }}{% else %}—{% endif %}</b><small>هدف</small></span>
+          <span><b class="num">{% if record.tracked %}{{ record.assists }}{% else %}—{% endif %}</b><small>صناعة</small></span>
+          <span><b class="num">{{ p.skill_level }}/5</b><small>مستوى</small></span>
+        </span>
+        {% else %}
+        <span class="fut__locked">الأرقام مخفية حسب خصوصية الجواز</span>
+        {% endif %}
+        <span class="fut__brand">TAQSEEMA{% if membership %} · <span class="num" dir="ltr">{{ membership.serial }}</span>{% endif %}</span>
+      </span>
+      <span class="fut__face fut__back" aria-hidden="true">
+        <span class="fut__brand">PLAYER PASSPORT</span>
+        <span class="fut__back-name">{{ person.get_full_name|default:person.username }}</span>
+        <span class="fut__facts">
+          <span><small>المركز</small><b>{{ p.get_position_display|default:"—" }}</b></span>
+          <span><small>القدم</small><b>{{ p.get_preferred_foot_display|default:"—" }}</b></span>
+          <span><small>المدينة</small><b>{{ p.city|default:"—" }}</b></span>
+          {% if access.stats and record.tracked %}<span><small>فاز · تعادل · خسر</small><b class="num">{{ record.won }} · {{ record.drawn }} · {{ record.lost }}</b></span>{% endif %}
+          {% if access.stats %}<span><small>التقييمات</small><b class="num">{{ stats.ratings_count }}</b></span>{% endif %}
+          <span><small>عضو من</small><b>{{ person.date_joined|date:"F Y" }}</b></span>
+        </span>
+        <span class="fut__hint">اضغط ترجع للأمام ↺</span>
+      </span>
+    </span>
+  </button>
+  <small class="fut-tip muted">اضغط البطاقة تنقلب · حرّك جوالك تلمع</small>
+</div>
+
+<article class="passport-card" aria-label="جواز اللاعب" data-pc data-design="{{ design }}" data-design-target>
+  <canvas class="passport-card__field" data-pc-field data-tq-scene aria-hidden="true"></canvas>
+  <span class="passport-card__spot" aria-hidden="true"></span>
   <header class="passport-card__head">
     <span class="passport-card__brand">TAQSEEMA <small>PLAYER PASSPORT</small></span>
     <span class="tag tag--mint">{% if membership %}<span class="num" dir="ltr">{{ membership.serial }}</span>{% else %}جواز اللاعب{% endif %}</span>
@@ -29,8 +77,8 @@
   </div>
   {% if access.stats %}
   <dl class="passport-card__stats">
-    <div><dt>المباريات</dt><dd class="num">{{ stats.played }}</dd></div>
-    <div><dt>مرات MVP</dt><dd class="num">{{ stats.mvp }}</dd></div>
+    <div><dt>المباريات</dt><dd class="num" data-count-to="{{ stats.played }}">{{ stats.played }}</dd></div>
+    <div><dt>مرات MVP</dt><dd class="num" data-count-to="{{ stats.mvp }}">{{ stats.mvp }}</dd></div>
     <div><dt>متوسط التقييم</dt><dd class="num">{% if stats.rating is not None %}{{ stats.rating }}{% else %}—{% endif %}</dd><small class="muted">{% if stats.ratings_count %}{{ stats.ratings_count }} تقييم{% else %}لا تقييمات{% endif %}</small></div>
     <div><dt>معدل الحضور</dt><dd class="num">{% if stats.attendance is not None %}{{ stats.attendance }}%{% else %}—{% endif %}</dd></div>
   </dl>

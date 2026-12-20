@@ -11,7 +11,7 @@ from django.views.decorators.http import require_POST
 from accounts.models import SAUDI_CITIES, User
 from market.models import Service
 
-from . import policy, services
+from . import licensing, policy, services
 from .forms import AlbumForm, HireForm, ItemForm, ProfileForm, QualificationForm, UploadForm, WorkForm
 from .models import (
     KIND_ICONS, Album, Assessment, BadgeAward, BadgeDefinition, Kind, PortfolioItem, ProfessionalProfile, ProRequest,
@@ -189,6 +189,7 @@ def dashboard(request):
         "recordings": Recording.objects.filter(user=request.user).count(),
         "attempts": RefereeAttempt.objects.filter(user=request.user).count(),
         "can_publish": policy.can_publish(request.user),
+        "licenses": licensing.for_user(request.user),
     })
 
 
@@ -207,12 +208,23 @@ def edit(request, kind):
                 services.save_profile(obj, request.user)
                 form.save_m2m()
                 messages.success(request, "انحفظ ملفك ✅")
-                return redirect("professionals:dashboard")
             except services.ProError as error:
                 if obj.pk:
                     form.save_m2m()
                 messages.warning(request, str(error))
-                return redirect("professionals:dashboard")
+            if obj.pk and kind == Kind.REFEREE:
+                for issued in licensing.sync(obj):
+                    messages.success(request, f"صدرت شهادتك في {issued.test.role or issued.test} من اختبار اجتزته قبل 🏅")
+                field = form.cleaned_data.get("license_test")
+                if field is not None:
+                    try:
+                        license = licensing.apply(obj, field)
+                    except licensing.LicenseError as error:
+                        messages.warning(request, str(error))
+                    else:
+                        if license.status != license.Status.APPROVED:
+                            return redirect(f"{reverse('professionals:license')}#field-{license.test_id}")
+            return redirect("professionals:dashboard")
     else:
         initial = {}
         if pro is None:

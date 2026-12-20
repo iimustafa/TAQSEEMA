@@ -130,8 +130,8 @@ class HomepageMediaTests(TestCase):
     def test_video_banner_uses_local_files_with_posters(self):
         response = self.client.get(reverse("home"))
         self.assertContains(response, "data-reel")
-        self.assertContains(response, "/static/video/hero-training.mp4")
-        self.assertContains(response, 'poster="/static/video/hero-training.jpg"')
+        self.assertContains(response, "/static/video/Header.mp4")
+        self.assertContains(response, 'poster="/static/video/Header-poster.jpg"')
         self.assertNotContains(response, "videos.pexels.com")
         self.assertNotContains(response, "images.unsplash.com")
         for label in ("دوّر مباراتك الجاية", "استكشف الملاعب", "انضم للمجتمع"):

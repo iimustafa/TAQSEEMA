@@ -8,7 +8,7 @@ from django.conf import settings
 from django.core import signing
 from django.urls import reverse
 
-from . import data
+from . import data, designs
 from .models import WalletPass, new_token
 
 
@@ -18,10 +18,13 @@ def panel(user):
         return None
     record = data.membership(user)
     content = data.content(user, record)
+    design = designs.resolve(record.design)
     return {
         "card": content,
         "record": record,
-        "qr": segno.make(card_url(record), error="m").svg_data_uri(dark="#ffffff", light=None, border=0),  # opens the card
+        "design": design,
+        "designs": designs.CHOICES,
+        "qr": designs.qr(card_url(record), design),  # opens the card, drawn in the card's colours
         "phone_qr": segno.make(phone_link(user), error="m").svg_data_uri(dark="#ffffff", light=None, border=0),
         "phone_minutes": PHONE_LINK_MINUTES,
         "card_url": card_url(record),
@@ -85,6 +88,16 @@ def record_from_card(serial, key):
     if record is None or not data.eligible(record.user) or not hmac.compare_digest(record.card_key.encode(), str(key).encode()):
         return None
     return record
+
+
+def set_design(user, choice):
+    """Save the look of the player's card. Returns the design to draw (auto resolved)."""
+    if choice not in dict(designs.CHOICES):
+        raise ValueError(choice)
+    record = data.membership(user)
+    record.design = choice
+    record.save(update_fields=["design"])
+    return designs.resolve(choice)
 
 
 def reset_card_key(user):

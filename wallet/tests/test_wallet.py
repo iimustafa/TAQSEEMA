@@ -163,24 +163,21 @@ class CardQrTests(WalletCase):
     """Scanning the code on the card opens the card itself, not the player's passport."""
 
     def test_card_code_opens_the_same_card(self):
-        import segno
+        from wallet import designs
 
         record = data.membership(self.player)
         path = reverse("wallet:card", args=[record.serial, record.card_key])
         response = self.client.get(path, HTTP_HOST="localhost:8000")
         self.assertEqual(response.status_code, 200)
-        expected = segno.make(f"http://localhost:8000{path}", error="m").svg_data_uri(dark="#111018", light="#ffffff", border=2)
-        self.assertEqual(response.context["qr"], expected)
-        passport = segno.make(data.content(self.player, record).passport_url, error="m").svg_data_uri(
-            dark="#111018", light="#ffffff", border=2)
-        self.assertNotEqual(response.context["qr"], passport)
+        design = response.context["design"]
+        self.assertEqual(response.context["qr"], designs.qr(f"http://localhost:8000{path}", design))
+        self.assertNotEqual(response.context["qr"], designs.qr(data.content(self.player, record).passport_url, design))
 
     def test_preview_on_the_passport_page_uses_the_card_link(self):
-        import segno
+        from wallet import designs
 
         panel = services.panel(self.player)
-        expected = segno.make(services.card_url(panel["record"]), error="m").svg_data_uri(dark="#ffffff", light=None, border=0)
-        self.assertEqual(panel["qr"], expected)
+        self.assertEqual(panel["qr"], designs.qr(services.card_url(panel["record"]), panel["design"]))
 
     def test_retired_card_link_stops_working(self):
         record = data.membership(self.player)
@@ -196,3 +193,52 @@ class CardQrTests(WalletCase):
             self.assertEqual(services.link_here(request, "/wallet/card/a/b/"), "https://localhost:8000/wallet/card/a/b/")
             other = RequestFactory().get("/x/", HTTP_HOST="127.0.0.1")
             self.assertEqual(services.link_here(other, "/c/"), "http://127.0.0.1/c/")
+
+
+class DesignTests(WalletCase):
+    """The player picks a design; the passport, the pass, the full-page passport and the QR code follow it."""
+
+    def test_pick_a_design_and_the_scanned_passport_wears_it(self):
+        from wallet import designs
+
+        self.client.force_login(self.player)
+        page = self.client.get(reverse("passport", args=[self.player.username]))
+        self.assertContains(page, "اختر تصميم جوازك")
+        self.assertContains(page, "passport-scenes.js")
+        for key in designs.DESIGNS:
+            self.assertContains(page, f'data-tq-scene="{key}"')
+        response = self.client.post(reverse("wallet_me:design"), {"design": "stripes"}, HTTP_ACCEPT="application/json")
+        self.assertEqual(response.json()["design"], "stripes")
+        record = data.membership(self.player)
+        self.assertEqual(record.design, "stripes")
+        self.assertEqual(response.json()["qr"], designs.qr(services.card_url(record), "stripes"))
+        page = self.client.get(reverse("passport", args=[self.player.username]))
+        self.assertContains(page, 'class="passport-card" aria-label="جواز اللاعب" data-pc data-design="stripes"')
+        self.client.logout()
+        card = self.client.get(reverse("wallet:card", args=[record.serial, record.card_key]))
+        self.assertContains(card, '<body class="pp-page" data-design="stripes">')
+        self.assertContains(card, "data-tq-scene")
+        self.assertContains(card, "pp__qr")
+        self.assertNotContains(card, "fut")  # a passport on a scene, not a collectible player card
+        self.assertNotContains(card, "جوازي الكامل")  # only the passport, no other details
+
+    def test_unknown_design_is_refused_and_others_cannot_change_mine(self):
+        self.client.force_login(self.player)
+        self.assertEqual(self.client.post(reverse("wallet_me:design"), {"design": "rainbow"}, HTTP_ACCEPT="application/json").status_code, 400)
+        self.assertEqual(data.membership(self.player).design, "signature")
+        self.client.logout()
+        response = self.client.post(reverse("wallet_me:design"), {"design": "ring"})
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("login", response["Location"])
+        self.assertEqual(data.membership(self.player).design, "signature")
+
+    def test_every_design_has_its_own_scene(self):
+        from django.conf import settings
+        from pathlib import Path
+
+        from wallet import designs
+
+        script = (Path(settings.BASE_DIR) / "static/js/passport-scenes.js").read_text()
+        for key in designs.DESIGNS:
+            self.assertIn(f"scenes.{key} = {{", script)
+        self.assertEqual(designs.resolve("carbon"), designs.DEFAULT)  # an old value falls back

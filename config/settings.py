@@ -26,6 +26,25 @@ if not SECRET_KEY:
         raise RuntimeError("SECRET_KEY environment variable is required when DEBUG is off.")
 
 ALLOWED_HOSTS = env_list("ALLOWED_HOSTS", "localhost,127.0.0.1")
+
+
+def _lan_ip():
+    """This computer's address on the local network, so a phone on the same Wi-Fi can open the dev server.
+    Connecting a UDP socket only picks the outgoing interface: no packet is sent."""
+    import socket
+
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
+            probe.connect(("10.255.255.255", 1))
+            return probe.getsockname()[0]
+    except OSError:
+        return ""
+
+
+# Development only: open the site from a phone on the same network (the navbar's phone button shows the code).
+LAN_IP = _lan_ip() if DEBUG and env_bool("LAN_SHARE", True) else ""
+if LAN_IP and LAN_IP not in ALLOWED_HOSTS and "*" not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(LAN_IP)
 CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS")
 
 
@@ -171,6 +190,9 @@ EMAIL_TIMEOUT = 10
 
 # Full address of the site, used for links in emails and SMS and for QR check-in codes.
 SITE_URL = os.getenv("SITE_URL", "http://127.0.0.1:8000")
+# Who signs the referee accreditation certificates.
+CERTIFICATE_SIGNER_NAME = os.getenv("CERTIFICATE_SIGNER_NAME", "مراد الشهري")
+CERTIFICATE_SIGNER_TITLE = os.getenv("CERTIFICATE_SIGNER_TITLE", "مدير منصة تقسيمة")
 
 # Booking and match messages outside the app. Off until email and SMS are set up; in-app notifications always work.
 # Password-reset emails are sent either way.

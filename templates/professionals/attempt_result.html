@@ -3,8 +3,16 @@
 {% block panel %}
 <div class="o-head">
   <div><h1 class="d o-title">{{ attempt.test }}</h1><span class="muted">{{ attempt.law_version }} · {{ attempt.get_status_display }}</span></div>
-  <div class="head-row__actions"><a class="btn btn--ghost" href="{% url 'professionals:referee' %}">الأكاديمية</a></div>
+  <div class="head-row__actions">{% if license.status == "approved" %}<a class="btn" href="{{ license.get_certificate_url }}">🏅 شهادتك جاهزة ←</a>{% elif license %}<a class="btn" href="{% url 'professionals:license' %}">شهاداتك ←</a>{% endif %}<a class="btn btn--ghost" href="{% url 'professionals:referee' %}">الأكاديمية</a></div>
 </div>
+{% if license.status == "approved" and license.attempt_id == attempt.pk %}
+<section class="card lic-won">
+  <span class="lic-won__medal" aria-hidden="true">🏅</span>
+  <div><h2 class="card__title">مبروك! صدرت شهادتك في {{ license.test.role|default:license.test }}</h2>
+    <p class="muted">رقمها <b class="num" dir="ltr">{{ license.number }}</b>. تقدر تفتحها وتطبعها أو تحفظها PDF الحين.</p></div>
+  <a class="btn" href="{{ license.get_certificate_url }}">افتح الشهادة ←</a>
+</section>
+{% endif %}
 
 {% if attempt.status == "grading" %}
 <article class="card pro-note"><b>جاري تصحيح شروحاتك.</b> <span class="muted">بيوصلك إشعار لما تطلع النتيجة.</span></article>
@@ -38,7 +46,7 @@
   {% if a.feedback.covered_points %}<p class="muted">ذكرت: {{ a.feedback.covered_points|join:"، " }}</p>{% endif %}
   {% if a.feedback.missing_points %}<p class="muted">فاتك: {{ a.feedback.missing_points|join:"، " }}</p>{% endif %}
   {% if a.feedback.wrong_reasoning %}<p class="muted">غلط في التعليل: {{ a.feedback.wrong_reasoning|join:"، " }}</p>{% endif %}
-  <small class="muted">المرجع: {{ a.question.law_reference }} · {{ a.question.law_version }}{% if a.needs_review %} · بانتظار مراجعة بشرية{% endif %}</small>
+  <small class="muted">المرجع: {% if a.question.topic.reference_url %}<a href="{{ a.question.topic.reference_url }}" target="_blank" rel="noopener">{{ a.question.law_reference }} ↗</a>{% else %}{{ a.question.law_reference }}{% endif %} · {{ a.question.law_version }}{% if a.needs_review %} · بانتظار مراجعة بشرية{% endif %}</small>
 </article>
 {% endfor %}
 {% endif %}

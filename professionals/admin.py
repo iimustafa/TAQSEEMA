@@ -5,14 +5,15 @@ log (LogEntry) through log_change.
 """
 from django.contrib import admin, messages
 from django.utils import timezone
+from django.utils.html import format_html
 
 from accounts.adminkit import PrivateFilesAdmin
 
-from . import badges, jobs, referee
+from . import badges, jobs, licensing, referee
 from .models import (
     Album, Assessment, BadgeAward, BadgeDefinition, CommentaryEvent, CommentaryTest, LawVersion, PortfolioCategory,
     PortfolioItem, ProfessionalProfile, ProRequest, ProReview, Qualification, Recording, RefereeAnswer, RefereeAttempt,
-    RefereeChoice, RefereeQuestion, RefereeTest, RefereeTopic, Specialty, WorkEntry,
+    RefereeChoice, RefereeLicense, RefereeQuestion, RefereeTest, RefereeTopic, Specialty, WorkEntry,
 )
 
 
@@ -222,16 +223,33 @@ def mark_outdated(modeladmin, request, queryset):
         _log(modeladmin, request, version, "علّمه قديم")
 
 
+def _external(url, label="افتح المرجع"):
+    return format_html('<a href="{}" target="_blank" rel="noopener">{} ↗</a>', url, label) if url else "—"
+
+
 @admin.register(LawVersion)
 class LawVersionAdmin(admin.ModelAdmin):
-    list_display = ("name", "effective_from", "is_current", "is_outdated")
+    list_display = ("name", "effective_from", "is_current", "is_outdated", "source")
     actions = [make_current, mark_outdated]
+
+    @admin.display(description="المصدر الرسمي")
+    def source(self, obj):
+        return _external(obj.source_url, "IFAB")
 
 
 @admin.register(RefereeTopic)
 class RefereeTopicAdmin(admin.ModelAdmin):
-    list_display = ("name", "order")
+    list_display = ("name", "order", "questions_count", "reference")
+    search_fields = ("name",)
     prepopulated_fields = {"slug": ("name",)}
+
+    @admin.display(description="الأسئلة")
+    def questions_count(self, obj):
+        return obj.questions.count()
+
+    @admin.display(description="نص القانون")
+    def reference(self, obj):
+        return _external(obj.reference_url)
 
 
 class ChoiceInline(admin.TabularInline):
@@ -268,9 +286,80 @@ class RefereeQuestionAdmin(PrivateFilesAdmin):
 
 @admin.register(RefereeTest)
 class RefereeTestAdmin(admin.ModelAdmin):
-    list_display = ("title", "level", "law_version", "question_count", "pass_score", "is_active")
-    list_filter = ("level", "is_active", "law_version")
+    list_display = ("title", "role", "level", "law_version", "question_count", "pass_score", "pool_size", "is_active")
+    list_filter = ("level", "is_active", "law_version", "role")
     filter_horizontal = ("topics",)
+
+    @admin.display(description="أسئلة معتمدة في البنك")
+    def pool_size(self, obj):
+        return obj.pool().count()
+
+
+@admin.register(RefereeLicense)
+class RefereeLicenseAdmin(admin.ModelAdmin):
+    list_display = ("profile", "user", "test", "status", "score", "passed_badge", "number", "changed")
+    list_filter = ("status", "test")
+    search_fields = ("profile__display_name", "profile__user__username", "number")
+    list_select_related = ("profile__user", "test", "attempt")
+    readonly_fields = ("profile", "test", "attempt_link", "score", "passed_badge", "status", "decided_by", "decided_at", "number",
+                       "issued_at", "certificate", "created_at")
+    fields = ("profile", "test", "attempt_link", "score", "passed_badge", "status", "note", "decided_by", "decided_at", "number",
+              "issued_at", "certificate")
+    actions = ["approve", "reject"]
+
+    def has_add_permission(self, request):
+        return False
+
+    @admin.display(description="آخر تحديث", ordering="updated_at")
+    def changed(self, obj):
+        return obj.updated_at
+
+    @admin.display(description="الحساب")
+    def user(self, obj):
+        return obj.profile.user
+
+    @admin.display(description="النتيجة")
+    def score(self, obj):
+        return f"{obj.attempt.score:g}٪" if obj.attempt and obj.attempt.score is not None else "—"
+
+    @admin.display(description="اجتاز الاختبار؟")
+    def passed_badge(self, obj):
+        if not obj.attempt or obj.attempt.passed is None:
+            return "ينتظر التصحيح" if obj.attempt else "—"
+        return format_html('<b style="color:{}">{}</b>', "#0fb98a" if obj.attempt.passed else "#e5484d",
+                           "اجتاز ✓" if obj.attempt.passed else "ما اجتاز ✗")
+
+    @admin.display(description="المحاولة")
+    def attempt_link(self, obj):
+        if not obj.attempt_id:
+            return "—"
+        return format_html('<a href="/admin/professionals/refereeattempt/{}/change/">الإجابات والتصحيح</a>', obj.attempt_id)
+
+    @admin.display(description="الشهادة")
+    def certificate(self, obj):
+        return _external(obj.get_certificate_url(), "افتح الشهادة") if obj.number else "تصدر لحالها أول ما يجتاز"
+
+    @admin.action(description="أصدر الشهادة أو رجّعها (للي اجتاز بس)")
+    def approve(self, request, queryset):
+        done = 0
+        for license in queryset.select_related("attempt", "profile__user", "test__role"):
+            try:
+                licensing.issue(license, by=request.user)
+                _log(self, request, license, f"أصدر الشهادة {license.number}")
+                done += 1
+            except licensing.LicenseError as error:
+                messages.error(request, f"{license}: {error}")
+        if done:
+            messages.success(request, f"صدرت {done} شهادة.")
+
+    @admin.action(description="اسحب الشهادة")
+    def reject(self, request, queryset):
+        for license in queryset.select_related("attempt", "profile__user"):
+            try:
+                licensing.revoke(license, request.user, license.note)
+                _log(self, request, license, "سحب الشهادة")
+            except licensing.LicenseError as error:
+                messages.error(request, f"{license}: {error}")
 
 
 class AnswerInline(admin.TabularInline):

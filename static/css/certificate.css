@@ -1,0 +1,72 @@
+/* Referee accreditation certificate: one A4 landscape page, on screen and in print. */
+:root { --vio: #6B2EF5; --vio-d: #2a1366; --mint: #0fb98a; --ink: #1b1430; --mute: #6c6680; --paper: #fdfcff; --gold: #b8892b; }
+* { box-sizing: border-box; margin: 0; }
+body { font-family: "IBM Plex Sans Arabic", sans-serif; color: var(--ink); background: #e9e6f2; min-height: 100vh; padding: 1.2rem; }
+.num { font-family: "Oswald", sans-serif; direction: ltr; unicode-bidi: isolate; }
+
+.cert-bar { display: flex; justify-content: space-between; align-items: center; max-width: 1123px; margin: 0 auto .9rem; }
+.cert-bar a { color: var(--vio-d); font-weight: 600; text-decoration: none; }
+.cert-bar button { font: 800 .95rem "Alexandria", sans-serif; color: #fff; background: var(--vio); border: 0; padding: .7rem 1.4rem; cursor: pointer;
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
+
+.cert { max-width: 1123px; margin: 0 auto; aspect-ratio: 297 / 210; background: var(--paper); padding: 22px; box-shadow: 0 30px 70px rgba(27, 20, 48, .22); }
+.cert__frame { position: relative; height: 100%; display: grid; grid-template-rows: auto 1fr auto; padding: 2.2rem 3rem 1.8rem; overflow: hidden;
+  border: 2px solid var(--vio-d); outline: 1px solid var(--gold); outline-offset: -9px;
+  background: radial-gradient(70% 60% at 100% 0, rgba(107, 46, 245, .09), transparent 60%), radial-gradient(60% 60% at 0 100%, rgba(15, 185, 138, .08), transparent 60%); }
+.cert__pitch { position: absolute; inset: 14% 22%; width: 56%; height: 72%; fill: none; stroke: rgba(107, 46, 245, .06); stroke-width: 2; pointer-events: none; }
+.cert__corner { position: absolute; width: 96px; height: 96px; background: linear-gradient(135deg, var(--vio), var(--vio-d)); }
+.cert__corner--a { top: -48px; right: -48px; transform: rotate(45deg); }
+.cert__corner--b { bottom: -48px; left: -48px; transform: rotate(45deg); background: linear-gradient(135deg, #19F2B4, var(--mint)); }
+
+.cert__head { position: relative; display: flex; justify-content: space-between; align-items: center; }
+.cert__brand { display: flex; align-items: center; gap: .8rem; }
+.cert__brand b { display: block; font: 900 1.8rem/1 "Alexandria", sans-serif; }
+.cert__brand small { font: 700 .7rem "Oswald", sans-serif; letter-spacing: .3em; color: var(--mute); }
+.cert__no { text-align: left; margin-left: 3rem; }
+.cert__no small { display: block; color: var(--mute); font-size: .75rem; }
+.cert__no b { font: 700 1rem "Oswald", sans-serif; letter-spacing: .08em; color: var(--vio-d); }
+
+.cert__body { position: relative; align-self: center; text-align: center; display: grid; gap: .55rem; justify-items: center; }
+.cert__kicker { font: 800 .85rem "Alexandria", sans-serif; letter-spacing: .1em; color: var(--gold); padding: .25rem 1rem; border-block: 1px solid currentColor; }
+.cert__title { font: 900 clamp(1.8rem, 3.6vw, 2.7rem)/1.15 "Alexandria", sans-serif; }
+.cert__title span { color: var(--vio); }
+.cert__lead { color: var(--mute); font-size: 1rem; margin-top: .3rem; }
+.cert__name { font: 900 clamp(2rem, 4.6vw, 3.4rem)/1.2 "Alexandria", sans-serif; color: var(--vio-d); padding: 0 1.4rem .2rem; border-bottom: 3px solid var(--mint); }
+.cert__text { max-width: 720px; font-size: 1.02rem; line-height: 1.9; color: #3b3452; }
+
+.cert__foot { position: relative; display: grid; grid-template-columns: 1fr auto 1fr auto; align-items: end; gap: 2rem; }
+.cert__meta { display: grid; gap: .5rem; }
+.cert__meta small, .cert__sign small, .cert__verify small { display: block; color: var(--mute); font-size: .75rem; }
+.cert__meta b { font-size: .95rem; }
+.cert__seal { position: relative; width: 112px; height: 112px; display: grid; place-items: center; }
+.cert__seal svg { position: absolute; inset: 0; width: 100%; height: 100%; animation: seal-turn 40s linear infinite; }
+.cert__seal circle { fill: none; stroke: var(--gold); stroke-width: 2; }
+.cert__seal circle.in { stroke-width: 1; stroke-dasharray: 3 4; }
+.cert__seal text { direction: ltr; unicode-bidi: bidi-override; font: 700 8.4px "Oswald", "Alexandria", sans-serif; fill: var(--gold); letter-spacing: .18em; }
+.cert__seal b { font: 900 1.05rem "Alexandria", sans-serif; color: var(--gold); }
+@keyframes seal-turn { to { transform: rotate(360deg); } }
+.cert__sign { display: grid; justify-items: center; text-align: center; min-width: 220px; }
+.cert__signature { font: 700 2.3rem/1 "Aref Ruqaa", "Alexandria", serif; color: #1d2a6b; transform: rotate(-4deg); margin-bottom: -.2rem; }
+.cert__line { width: 100%; height: 1px; background: var(--ink); margin: .3rem 0 .4rem; }
+.cert__sign b { font: 800 .95rem "Alexandria", sans-serif; }
+.cert__verify { display: grid; justify-items: center; gap: .3rem; }
+.cert__qr svg { width: 84px; height: 84px; display: block; }
+.cert-note { max-width: 1123px; margin: .9rem auto 0; text-align: center; color: var(--mute); font-size: .8rem; }
+
+@media (max-width: 820px) {
+  .cert { aspect-ratio: auto; }
+  .cert__frame { padding: 1.6rem 1.2rem; gap: 1.6rem; }
+  .cert__foot { grid-template-columns: 1fr 1fr; }
+  .cert__no { margin-left: 0; }
+  .cert__corner { width: 90px; height: 90px; }
+  .cert__corner--a { top: -45px; right: -45px; } .cert__corner--b { bottom: -45px; left: -45px; }
+}
+@media (prefers-reduced-motion: reduce) { .cert__seal svg { animation: none; } }
+@media print {
+  @page { size: A4 landscape; margin: 0; }
+  body { background: none; padding: 0; }
+  .cert-bar, .cert-note { display: none; }
+  .cert { max-width: none; width: 297mm; height: 210mm; aspect-ratio: auto; box-shadow: none; padding: 8mm; }
+  .cert__seal svg { animation: none; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

@@ -207,6 +207,41 @@ def appearance(request):
     return render(request, template, {"section": "appearance"})
 
 
+def phone_link(request):
+    """The navbar's phone card: a QR code that opens this page on a phone.
+
+    On the developer's own machine (localhost) the code points at this computer's address on the local network,
+    so a phone on the same Wi-Fi can open it. Anywhere else (a tunnel or the real domain) it is the address the
+    page was opened on. Only a path on this site is accepted, never another host."""
+    import ipaddress
+
+    import segno
+    from django.conf import settings
+    from django.http import JsonResponse
+
+    from wallet.services import link_here
+
+    path = request.GET.get("next") or "/"
+    if not path.startswith("/") or path.startswith("//") or "\\" in path:
+        path = "/"
+    raw = request.get_host()
+    host, _, port = raw.rpartition(":") if raw.count(":") == 1 else (raw, "", "")
+    host = host.strip("[]")
+    local = host in ("localhost", "127.0.0.1", "::1")
+    if local and settings.LAN_IP:
+        url, mode = f"http://{settings.LAN_IP}:{port or request.get_port()}{path}", "lan"
+    elif local:
+        url, mode = link_here(request, path), "local"
+    else:
+        url = link_here(request, path)
+        try:
+            mode = "lan" if ipaddress.ip_address(host).is_private else "public"
+        except ValueError:
+            mode = "public"
+    svg = segno.make(url, error="m").svg_inline(dark="#07060B", light="#FFFFFF", border=2, scale=5, omitsize=True)
+    return JsonResponse({"url": url, "mode": mode, "svg": svg})
+
+
 # ---------------------------------------------------------------- role cards on the homepage
 
 # Each homepage role card opens its area. The area decides who may enter; this only routes and explains.

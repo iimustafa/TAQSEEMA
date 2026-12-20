@@ -3,7 +3,6 @@
 Every endpoint that touches a card works on request.user, a short-lived signed phone link, or the card's own
 secret link; none takes a player id, so one player can't reach another's card.
 """
-import segno
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import Http404, HttpResponse, JsonResponse
@@ -12,7 +11,7 @@ from django.urls import reverse
 from django.views.decorators.cache import cache_control
 from django.views.decorators.http import require_GET, require_POST
 
-from . import data, images, services
+from . import data, designs, images, services
 
 
 # ---- opening the card on the phone ----
@@ -33,6 +32,26 @@ def add_here(request):
     if not data.eligible(request.user):
         return redirect(request.user.home_url)
     return redirect(services.card_url(data.membership(request.user)))
+
+
+@login_required
+@require_POST
+def set_design(request):
+    if not data.eligible(request.user):
+        raise Http404
+    try:
+        design = services.set_design(request.user, request.POST.get("design", ""))
+    except ValueError:
+        return JsonResponse({"error": "تصميم غير معروف"}, status=400) if _wants_json(request) else redirect("player:passport")
+    if _wants_json(request):
+        record = data.membership(request.user)
+        return JsonResponse({"design": design, "qr": designs.qr(services.card_url(record), design)})
+    messages.success(request, "تمام، تغيّر تصميم جوازك.")
+    return redirect(reverse("player:passport") + "#wallet")
+
+
+def _wants_json(request):
+    return "application/json" in request.headers.get("Accept", "")
 
 
 @login_required
@@ -62,11 +81,12 @@ def card_page(request, serial, key):
     if record is None:
         raise Http404
     card = data.content(record.user, record)
+    design = designs.resolve(record.design)
     return _private(render(request, "wallet/card.html", {
-        "card": card, "serial": serial, "key": key,
+        "card": card, "serial": serial, "key": key, "design": design, "bar": designs.bar_colour(design),
         # Scanning the card opens this same card (built from the address it was opened on, so it works behind a
-        # tunnel or a custom domain), not the passport.
-        "qr": segno.make(services.link_here(request, request.path), error="m").svg_data_uri(dark="#111018", light="#ffffff", border=2),
+        # tunnel or a custom domain), not the passport. The code takes the card's colours.
+        "qr": designs.qr(services.link_here(request, request.path), design),
         "device": services.device_kind(request),
     }))
 

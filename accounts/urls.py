@@ -28,6 +28,7 @@ urlpatterns = [
     path("profile/", views.my_profile, name="profile"),
     path("profile/edit/", views.profile_edit, name="profile_edit"),
     path("appearance/", views.appearance, name="appearance"),
+    path("phone/", views.phone_link, name="phone"),
     path("go/<slug:area>/", views.role_entry, name="role_entry"),
     path("u/<str:username>/", views.PublicProfileView.as_view(), name="public_profile"),
 ]

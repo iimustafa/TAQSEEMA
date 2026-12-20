@@ -36,14 +36,6 @@ def live_now(now=None):
     return match
 
 
-def latest_results(limit=10):
-    return list(
-        Fixture.objects.filter(PUBLIC_TOURNAMENTS, status=Fixture.Status.COMPLETED, is_bye=False, home__isnull=False, away__isnull=False,
-                               home_score__isnull=False, away_score__isnull=False)
-        .select_related("home__team", "away__team", "tournament").order_by("-scheduled_at", "-pk")[:limit]
-    )
-
-
 def standings(limit=6):
     """A league table from every completed tournament game: 3 points a win, 1 a draw (on the score)."""
     rows = defaultdict(lambda: {"team": None, "p": 0, "w": 0, "d": 0, "l": 0, "gf": 0, "ga": 0, "form": []})

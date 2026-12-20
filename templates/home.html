@@ -7,7 +7,7 @@
 <section class="hero">
   <div class="hero__reel" data-reel aria-hidden="true">
     {% for clip in hero_clips %}
-    <video class="hero__video{% if forloop.first %} is-on{% endif %}" muted playsinline preload="none"
+    <video class="hero__video{% if forloop.first %} is-on{% endif %}" muted playsinline{% if hero_clips|length == 1 %} loop{% endif %} preload="none"
       poster="{% static clip.poster %}" data-reel-src="{% static clip.video %}"></video>
     {% endfor %}
   </div>
@@ -15,9 +15,18 @@
   {% if live %}<a class="bug" href="{% url 'matches:detail' live.pk %}" aria-label="مباراة تنلعب الحين في {{ live.stadium.name }}"><span class="bug__time"><span class="dot"></span>LIVE <span class="num">{{ live.minute }}'</span></span><span>{{ live.stadium.name }}</span><span class="bug__score num">{{ live.joined_total }}/{{ live.capacity }}</span><span>{{ live.stadium.city }}</span></a>{% endif %}
 
   <div class="container hero__in">
-    <span class="tag" data-r><span class="dot"></span>مباشر من ملاعب حيّك</span>
     <h1 class="d" data-split>جمّع الربع،<br><span class="mint">وابدأ التقسيمة.</span></h1>
-    <p class="hero__lead" data-r style="--d:.3s">منصة وحدة تجمع اللاعبين والملاعب والبطولات والخدمات الرياضية. دوّر مباراتك، احجز ملعبك، وتابع نتايجك وترتيب فريقك مثل نجوم الدوري.</p>
+    <div class="hero__lead" data-r style="--d:.3s">
+      <p class="hero__pitch">منصة رياضية متكاملة تجمع <b>اللاعبين</b> و<b>ملاك الملاعب</b> و<b>مقدمي الخدمات</b> و<b>منظمي البطولات</b> و<b>كشافي المواهب</b> في مكان واحد.</p>
+      <ul class="hero__do" aria-label="وش تقدر تسوي في تقسيمة">
+        <li><i aria-hidden="true">⚽</i>اكتشف المباريات</li>
+        <li><i aria-hidden="true">▦</i>احجز الملاعب</li>
+        <li><i aria-hidden="true">♜</i>نظّم البطولات</li>
+        <li><i aria-hidden="true">✦</i>اعرض خدماتك</li>
+        <li><i aria-hidden="true">◎</i>ابحث عن المواهب</li>
+      </ul>
+      <p class="hero__journey">وتابع رحلتك الرياضية <span>من أول مباراة</span> <i aria-hidden="true">←</i> <span>إلى تحقيق البطولات.</span></p>
+    </div>
 
     <div class="hero__btns hero__ctas" data-r style="--d:.35s">
       <a class="btn" href="{% url 'matches:list' %}">دوّر مباراتك الجاية</a>
@@ -44,16 +53,9 @@
       <span class="hero__reel-pause" aria-hidden="true">❚❚</span><span class="hero__reel-play" aria-hidden="true">▶</span>
       <span class="sr-only" data-reel-label>أوقف الفيديو</span>
     </button>
-    {% for clip in hero_clips %}<button type="button" class="hero__reel-dot" data-reel-go="{{ forloop.counter0 }}" aria-label="المشهد {{ forloop.counter }}: {{ clip.label }}"{% if forloop.first %} aria-current="true"{% endif %}></button>{% endfor %}
+    {% if hero_clips|length > 1 %}{% for clip in hero_clips %}<button type="button" class="hero__reel-dot" data-reel-go="{{ forloop.counter0 }}" aria-label="المشهد {{ forloop.counter }}: {{ clip.label }}"{% if forloop.first %} aria-current="true"{% endif %}></button>{% endfor %}{% endif %}
   </div>
 
-  {% if results %}
-  <div class="ticker" aria-hidden="true"><span class="ticker__label">آخر النتائج</span>
-    <div class="ticker__track">
-      {% for loop_ in "ab" %}{% for f in results %}<span>{{ f.home.team.name }} <b class="num">{{ f.home_score }}-{{ f.away_score }}</b> {{ f.away.team.name }}</span>{% endfor %}{% endfor %}
-    </div>
-  </div>
-  {% endif %}
 </section>
 
 <section class="container sec--tight">
@@ -97,12 +99,41 @@
     <p data-r>من الحجز إلى صافرة النهاية، تقسيمة ترتب لك التفاصيل وتخليك تركّز على اللعب.</p>
   </div>
   <div class="feats">
-    <article class="feat feat--wide" data-r>
+    <article class="feat feat--wide bk" data-r data-bk>
       <img src="{% static 'img/home/pitch-wide.jpg' %}" alt="" loading="lazy">
-      <span class="tag">الحجز</span>
-      <h3>احجز ملعبك في ثوانٍ</h3>
-      <p>أوقات الملاعب أمامك، والتأكيد فوري بدون اتصالات.</p>
-      <div class="slots" aria-hidden="true"><i></i><i></i><i></i><i class="e"></i><i></i><i></i><i class="e"></i><i class="e"></i><i></i><i class="e"></i></div>
+      <span class="bk__glow" aria-hidden="true"></span>
+      <div class="bk__copy">
+        <span class="tag">الحجز</span>
+        <h3>احجز ملعبك <span class="mint">في ثوانٍ</span></h3>
+        <p>أوقات الملاعب أمامك، والتأكيد فوري بدون اتصالات. جرّبها هنا: اختر يوم ووقت وأكّد.</p>
+        <div class="bk__meta">
+          <span><b class="num" data-bk-timer>0.0</b><small>ثانية</small></span>
+          <a class="btn btn--sm" href="{% url 'stadiums:list' %}">احجز ملعب حقيقي ←</a>
+        </div>
+      </div>
+      <div class="bk__card" aria-label="تجربة حجز سريعة">
+        <div class="bk__face bk__face--pick">
+          <div class="bk__top">
+            <span class="bk__pitch"><i aria-hidden="true"></i>ملعب خماسي · الرياض</span>
+            <span class="bk__demo">تجربة</span>
+          </div>
+          <div class="bk__days" role="group" aria-label="اختر اليوم" data-bk-days></div>
+          <div class="bk__slots" role="group" aria-label="اختر الوقت" data-bk-slots></div>
+          <div class="bk__foot">
+            <span class="bk__price"><b class="num" data-bk-total>0</b> ر.س<small data-bk-pick>اختر وقت</small></span>
+            <button type="button" class="btn btn--sm bk__go" data-bk-go disabled>أكّد الحجز</button>
+          </div>
+        </div>
+        <div class="bk__face bk__face--done" aria-live="polite" data-bk-done hidden>
+          <svg class="bk__check" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="23"/><path d="M15 27l7 7 15-16"/></svg>
+          <b class="bk__ok">تم الحجز!</b>
+          <span class="bk__ref num" data-bk-ref>KM-XXXXXX</span>
+          <span class="bk__when" data-bk-when></span>
+          <span class="bk__speed">حجزت في <b class="num mint" data-bk-took>0</b> ثانية ⚡</span>
+          <button type="button" class="bk__again" data-bk-again>جرّب مرة ثانية ↻</button>
+          <small class="bk__note">تجربة فقط، ما انحجز شي فعلياً.</small>
+        </div>
+      </div>
     </article>
     <article class="feat" data-r style="--d:.08s">
       <span class="tag tag--mint">الذكاء الاصطناعي</span>
@@ -185,7 +216,7 @@
       <img src="{% static 'img/home/night.jpg' %}" alt="" loading="lazy">
       <span class="potm__no" aria-hidden="true">10</span>
       <span class="tag tag--mint">رجل المباراة</span>
-      <h3>فيصل العتيبي</h3>
+      <h3>مراد الشهري</h3>
       <p>لاعب وسط · الرياض · تقييم الزملاء <b class="num mint">9.2</b></p>
     </div>
     <div class="stats" data-r style="--d:.1s">
@@ -226,4 +257,9 @@
   </div>
 </section>
 {% endif %}
+
+<button type="button" class="to-top" data-to-top aria-label="ارجع لبداية الصفحة" title="ارجع لفوق">
+  <svg class="to-top__ring" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24.5" pathLength="100"/><circle class="to-top__fill" cx="26" cy="26" r="24.5" pathLength="100"/></svg>
+  <svg class="to-top__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 14.5 12 9l5.5 5.5"/></svg>
+</button>
 {% endblock %}

@@ -1,8 +1,56 @@
+{% load static %}
 {% with path=request.path %}
 <header class="nav" data-nav>
   <div class="container nav__inner">
     <span class="nav__progress" aria-hidden="true"></span>
     {% include "partials/logo.html" %}
+
+    <button class="phone-btn" type="button" data-phone-open data-phone-url="{% url 'accounts:phone' %}" aria-haspopup="dialog" title="افتح الموقع على جوالك">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M10.5 5.2h3"/><circle cx="12" cy="18.2" r=".9"/></svg>
+      <span class="sr-only">افتح الموقع على جوالك</span>
+    </button>
+    <dialog class="phone-card" data-phone-dialog aria-labelledby="phone-card-title">
+      <button type="button" class="phone-card__x" data-phone-close aria-label="سكّر">×</button>
+      <div class="phone-card__stage" data-phone-stage>
+        <div class="phone-card__device" data-phone-device>
+          <span class="phone-card__notch" aria-hidden="true"></span>
+          <div class="phone-card__screen">
+            <img class="phone-card__logo" src="{% static 'img/logo-mark.svg' %}" alt="" width="34" height="34">
+            <div class="phone-card__qr" data-phone-qr><span class="phone-card__spin" aria-hidden="true"></span></div>
+            <span class="phone-card__laser" aria-hidden="true"></span>
+            <b class="phone-card__brand">تقسيمة</b>
+          </div>
+        </div>
+        <span class="phone-card__glow" aria-hidden="true"></span>
+      </div>
+      <div class="phone-card__copy">
+        <span class="tag tag--mint" data-phone-badge>نفس الشبكة</span>
+        <h2 class="d" id="phone-card-title">كمّل من <span class="mint">جوالك</span></h2>
+        <ol class="phone-card__steps">
+          <li data-phone-step1>اتأكد إن جوالك على نفس شبكة الواي فاي.</li>
+          <li>افتح الكاميرا ووجّهها على الكود.</li>
+          <li>اضغط الرابط، وتفتح لك هالصفحة على الجوال.</li>
+        </ol>
+        <div class="phone-card__link"><span dir="ltr" class="num" data-phone-link>…</span><button type="button" class="btn btn--sm" data-phone-copy>انسخ</button></div>
+        <small class="muted" data-phone-note></small>
+      </div>
+    </dialog>
+
+    <div class="looks" data-looks>
+      <button class="looks__btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="looks-menu" data-looks-btn title="الثيمات">
+        <span class="looks__orb" aria-hidden="true"><i></i></span>
+        <span class="looks__lbl">الثيمات</span>
+      </button>
+      <div class="looks__menu" id="looks-menu" role="menu" aria-label="اختر ثيم الموقع" data-looks-menu hidden{% if user.is_authenticated %} data-save-url="{% url 'accounts:appearance' %}"{% endif %}>
+        <span class="looks__head">ثيم الموقع</span>
+        <button type="button" role="menuitemradio" class="looks__item" data-look="dark"><span class="looks__sw looks__sw--dark" aria-hidden="true"></span><b>ليلي</b><small>الافتراضي</small></button>
+        <button type="button" role="menuitemradio" class="looks__item" data-look="light"><span class="looks__sw looks__sw--light" aria-hidden="true"></span><b>نهاري</b><small>فاتح ونظيف</small></button>
+        <button type="button" role="menuitemradio" class="looks__item" data-look="pitch"><span class="looks__sw looks__sw--pitch" aria-hidden="true"></span><b>أخضر الملعب</b><small>عشب الليل</small></button>
+        <button type="button" role="menuitemradio" class="looks__item" data-look="sand"><span class="looks__sw looks__sw--sand" aria-hidden="true"></span><b>رملي</b><small>دافي وهادي</small></button>
+        <button type="button" role="menuitemradio" class="looks__item" data-look="system"><span class="looks__sw looks__sw--system" aria-hidden="true"></span><b>حسب جهازي</b><small>يتبع إعداد الجهاز</small></button>
+        {% if user.is_authenticated %}<a class="looks__more" href="{% url 'accounts:appearance' %}">صفحة المظهر ←</a>{% endif %}
+      </div>
+    </div>
 
     <button class="mode" type="button" data-theme-toggle{% if user.is_authenticated %} data-save-url="{% url 'accounts:appearance' %}"{% endif %}
       aria-label="بدّل بين الوضع الليلي والنهاري" title="الوضع الليلي / النهاري">

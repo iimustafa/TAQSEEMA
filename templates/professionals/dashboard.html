@@ -24,6 +24,12 @@
         {% if value == "commentator" %}<a class="btn btn--ghost btn--sm" href="{% url 'professionals:commentary' %}">أكاديمية التعليق</a>{% endif %}
         {% if value == "referee" %}<a class="btn btn--ghost btn--sm" href="{% url 'professionals:referee' %}">أكاديمية التحكيم</a>{% endif %}
       </div>
+      {% if value == "referee" %}
+      <div class="lic-chips">
+        {% for l in licenses %}{% if l.status == "approved" %}<a class="lic-chip lic-chip--approved" href="{{ l.get_certificate_url }}"><span aria-hidden="true">🏅</span><b>شهادة {{ l.test.role|default:l.test }}</b></a>{% endif %}{% endfor %}
+        <a class="lic-chip" href="{% url 'professionals:license' %}"><span aria-hidden="true">⚑</span><b>{% if licenses %}شهاداتك واختبارات المجالات ←{% else %}اختر مجالك وخذ شهادتك ←{% endif %}</b></a>
+      </div>
+      {% endif %}
     {% else %}
       <p class="muted">{% if value == "photographer" %}اعرض صورك وألبوماتك، واستقبل طلبات تصوير المباريات.{% elif value == "commentator" %}سجّل تعليقك على لقطات حقيقية وخذ تقييم وملاحظات.{% else %}اختبر معرفتك بالقوانين وقراراتك على حالات بالفيديو.{% endif %}</p>
       <a class="btn btn--sm" href="{% url 'professionals:edit' value %}">سوّ ملف {{ label }}</a>

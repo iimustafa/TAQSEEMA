@@ -51,6 +51,19 @@ class ProfileForm(forms.ModelForm):
         if kind == Kind.PHOTOGRAPHER:
             del self.fields["show_assessments"]
         self.fields["display_name"].help_text = "الاسم اللي يطلع للناس في ملفك."
+        if kind == Kind.REFEREE:
+            from .licensing import fields as license_fields
+
+            options = license_fields()
+            done = list(self.instance.licenses.filter(status="approved").values_list("test_id", flat=True)) if self.instance.pk else []
+            options = options.exclude(pk__in=done)
+            if options.exists():
+                self.fields["license_test"] = forms.ModelChoiceField(
+                    queryset=options, widget=forms.RadioSelect, empty_label=None, required=not done,
+                    label="مجال التحكيم اللي تبغى شهادته" if not done else "تبغى شهادة في مجال ثاني؟",
+                    help_text="بعد ما تحفظ يطلع لك اختبار هالمجال. إذا اجتزته تصدر شهادتك باسمك على طول.",
+                )
+                self.fields["license_test"].label_from_instance = lambda t: str(t.role)
 
     def clean_avatar(self):
         image = self.cleaned_data.get("avatar")
