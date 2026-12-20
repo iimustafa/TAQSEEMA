@@ -572,11 +572,9 @@
 })();
 
 (function () {
-  var root = document.body;
-  if (!root || !(root.classList.contains("player-page") || document.querySelector(".listing"))) return;
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  function slide(box, pillClass, axis) {
+  function slide(box, pillClass) {
     var on = box.querySelector(".is-on");
     if (!on) return;
     var pill = document.createElement("span");
@@ -584,8 +582,9 @@
     box.prepend(pill);
     box.classList.add("has-pill");
     function place(el) {
-      if (axis === "y") { pill.style.height = el.offsetHeight + "px"; pill.style.transform = "translateY(" + el.offsetTop + "px)"; }
-      else { pill.style.width = el.offsetWidth + "px"; pill.style.transform = "translateX(" + el.offsetLeft + "px)"; }
+      pill.style.width = el.offsetWidth + "px";
+      pill.style.height = el.offsetHeight + "px";
+      pill.style.transform = "translate(" + el.offsetLeft + "px, " + el.offsetTop + "px)";
     }
     place(on);
     box.querySelectorAll("a").forEach(function (a) {
@@ -596,8 +595,8 @@
     box.addEventListener("mouseleave", function () { place(on); });
     window.addEventListener("resize", function () { place(on); });
   }
-  document.querySelectorAll(".player-page .o-nav").forEach(function (n) { slide(n, "o-nav__pill", "y"); });
-  document.querySelectorAll(".player-page .tabs").forEach(function (n) { slide(n, "tabs__pill", "x"); });
+  document.querySelectorAll(".o-nav").forEach(function (n) { slide(n, "o-nav__pill"); });
+  document.querySelectorAll(".tabs").forEach(function (n) { slide(n, "tabs__pill"); });
 
   var greet = document.querySelector("[data-greet]");
   if (greet) {
@@ -640,8 +639,9 @@
     })(t0);
   }
 
-  var items = document.querySelectorAll(".o-main .strip > div, .o-main .card, .o-main .m-card, .o-main .o-filters, .o-main .empty-box, .listing .s-card, .listing .empty-box");
+  var items = document.querySelectorAll("main .card, main .m-card, main .s-card, main .empty-box, main .o-filters:not(.o-filters--inline), body:not(.page-home) main .strip > div");
   items.forEach(function (el, i) {
+    if (el.closest("[data-r], [data-split]")) return;
     var nums = el.parentElement.classList.contains("strip") ? el.querySelectorAll("b.num") : [];
     var fills = el.querySelectorAll("[data-fill]");
     function go() {
