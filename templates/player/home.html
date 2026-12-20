@@ -3,10 +3,14 @@
 {% block title %}لوحة اللاعب | تقسيمة{% endblock %}
 
 {% block panel %}
-<section class="p-welcome">
-  <div>
-    <h1 class="d o-title">أهلًا، {{ user.first_name|default:user.username }} 👋</h1>
-    <p class="muted">جاهز لمباراتك القادمة؟</p>
+<section class="p-welcome p-hello">
+  <div class="p-hello__who">
+    {% if user.profile.avatar %}<img class="avatar p-hello__avatar" src="{{ user.profile.avatar.url }}" alt="">{% else %}<span class="avatar p-hello__avatar" aria-hidden="true">{{ user.initials }}</span>{% endif %}
+    <div>
+      <span class="p-hello__date">{% now "l j F" %}</span>
+      <h1 class="d o-title"><span data-greet>أهلًا</span>، {{ user.first_name|default:user.username }} 👋</h1>
+      <p class="muted">جاهز لمباراتك القادمة؟</p>
+    </div>
   </div>
   <div class="head-row__actions">
     <a class="btn" href="{% url 'matches:list' %}">ابحث عن مباراة</a>
@@ -16,19 +20,23 @@
 
 <div class="strip strip--sm kpis p-kpis">
   <div>
+    <span class="p-kpi__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m12 7 4 3-1.5 4.5h-5L8 10z"/></svg></span>
     <b class="num">{{ stats.played }}</b>
     <small>مباراة لعبتها</small>
   </div>
   <div>
+    <span class="p-kpi__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.8z"/></svg></span>
     <b class="num">{% if stats.rating is not None %}{{ stats.rating }}{% else %}—{% endif %}</b>
     <small>تقييمك</small>
     <span class="delta">{% if stats.ratings_count %}من <span class="num">{{ stats.ratings_count }}</span> تقييم{% else %}العب وخلّ اللاعبين يقيّمونك{% endif %}</span>
   </div>
   <div>
+    <span class="p-kpi__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8.5 8 12l4-6 4 6 4-3.5-1.5 9.5h-13z"/></svg></span>
     <b class="num">{{ stats.mvp }}</b>
     <small>مرات MVP</small>
   </div>
   <div>
+    <span class="p-kpi__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 6h18v12H3zM7 6v5h10V6M12 18v-3"/></svg></span>
     <b class="num">{% if record.tracked %}{{ record.goals }}{% else %}—{% endif %}</b>
     <small>أهدافك</small>
     <span class="delta">{% if record.tracked %}في <span class="num">{{ record.games }}</span> مباراة بطولة{% else %}تنحسب من مباريات البطولات{% endif %}</span>
@@ -46,6 +54,7 @@
             <b>{{ next_up.title }}</b>
             <span class="muted">{{ next_up.place.name }} · {{ next_up.place.district }}</span>
             <span>{{ next_up.start|date:"l" }} · <span class="num">{{ next_up.start|time:"g:i A" }}</span></span>
+            <span class="next-up__count" data-countdown="{{ next_up.start|date:'c' }}" hidden></span>
           </span>
           <span class="next-up__go">التفاصيل ←</span>
         </a>
