@@ -639,7 +639,7 @@
     })(t0);
   }
 
-  var items = document.querySelectorAll("main .card, main .m-card, main .s-card, main .empty-box, main .o-filters:not(.o-filters--inline), body:not(.page-home) main .strip > div");
+  var items = document.querySelectorAll("main .card, main .m-card, main .s-card, main .o-card, main .empty-box, main .o-filters:not(.o-filters--inline), body:not(.page-home) main .strip > div");
   items.forEach(function (el, i) {
     if (el.closest("[data-r], [data-split]")) return;
     var nums = el.parentElement.classList.contains("strip") ? el.querySelectorAll("b.num") : [];

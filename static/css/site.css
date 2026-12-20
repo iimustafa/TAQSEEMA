@@ -1867,3 +1867,25 @@ body:not(.page-home) .strip > div:hover { transform: translateY(-3px); }
 .feat__big { background: linear-gradient(90deg, var(--text), var(--mint)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 @media (prefers-reduced-motion: reduce) { .slots i { animation: none; } }
 .bar2 i, .bar2 i:first-child, .bar2 i:last-child { border-radius: 6px; clip-path: none; }
+.owner-list { gap: 1.3rem; }
+.o-card { overflow: hidden; grid-template-columns: 260px 1fr; border-radius: var(--pp-radius); box-shadow: 0 0 0 1px var(--line), 0 10px 30px -18px rgba(0, 0, 0, .35); transition: box-shadow .3s, transform .3s var(--ease); }
+.o-card:hover { box-shadow: 0 0 0 1px color-mix(in srgb, var(--mint) 55%, transparent), 0 18px 36px -20px rgba(0, 0, 0, .45); }
+.o-card:target { box-shadow: 0 0 0 2px var(--mint), 0 18px 36px -20px rgba(0, 0, 0, .45); }
+.o-card__cover .cover__img { transition: transform .6s var(--ease); }
+.o-card:hover .o-card__cover .cover__img { transform: scale(1.05); }
+.o-card__body { padding: 1.4rem 1.6rem; gap: .7rem; }
+.o-card__top h2 a:hover { color: var(--mint); }
+.o-card__top .tag { clip-path: none; border-radius: 999px; padding: .35rem .95rem; }
+.o-card__nums { gap: .5rem; }
+.o-card__nums > * { display: inline-flex; align-items: baseline; gap: .35rem; padding: .4rem .8rem; border-radius: 12px; background: rgba(var(--fg-rgb), .05); box-shadow: inset 0 0 0 1px var(--line); }
+.o-card__nums a { background: color-mix(in srgb, var(--gold) 12%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 35%, transparent); }
+.o-card__nums b { font-size: 1.1rem; }
+.o-card__actions { gap: .45rem; padding-top: .9rem; border-top: 1px dashed var(--line-2); }
+.o-card__actions .btn { clip-path: none; border-radius: 999px; padding: .5rem 1.1rem; }
+.o-card__actions .btn--ghost { background: rgba(var(--fg-rgb), .06); box-shadow: inset 0 0 0 1px var(--line); }
+.o-card__actions .btn--ghost:hover { box-shadow: inset 0 0 0 1px var(--mint); color: var(--mint); }
+.o-card__actions form:last-child .btn { color: var(--mute); }
+.switcher { gap: .5rem; }
+.switcher a { border-radius: 999px; padding: .5rem 1.05rem; transition: box-shadow .2s, color .2s; }
+.switcher a:hover { color: var(--mint); }
+@media (max-width: 700px) { .o-card { grid-template-columns: 1fr; } .o-card__cover { min-height: 170px; } }
