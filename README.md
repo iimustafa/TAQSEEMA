@@ -12,7 +12,7 @@ A Saudi football platform that brings players, stadium owners, tournament organi
 
 [![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 [![Django](https://img.shields.io/badge/Django-6.1-092E20?style=for-the-badge&logo=django&logoColor=white)](https://www.djangoproject.com/)
-[![Tests](https://img.shields.io/badge/Tests-775_passing-19C99A?style=for-the-badge)](#-testing--quality)
+[![Tests](https://img.shields.io/badge/Tests-795_passing-19C99A?style=for-the-badge)](#-testing--quality)
 [![Claude API](https://img.shields.io/badge/AI-Claude_API-7B3CFF?style=for-the-badge)](https://docs.anthropic.com/)
 [![RTL](https://img.shields.io/badge/UI-Arabic_RTL-07060B?style=for-the-badge)](#-design--brand)
 
@@ -124,7 +124,7 @@ Discovers players who chose to be discoverable, keeps watchlists and private not
 <td width="50%" valign="top">
 
 ### 🛡️ Staff · الإدارة
-Approves stadiums and scouts, moderates reviews, and manages every model from a customised Django Admin. Private files are only served through permission checks.
+Approves stadiums and scouts, moderates reviews, grades referee tests, and manages every model from the Django Admin. The admin is restyled to match the site: the same dark theme, colours, fonts and cut-corner buttons, and a start page with the key numbers and what is waiting for staff. Private files are only served through permission checks.
 
 **Area:** `/admin/`
 
@@ -275,7 +275,7 @@ All screenshots use demo data. Names of real accounts are blurred.
 
 Low-fidelity layouts of the main screens. The interface is right-to-left, so navigation and headings start on the right.
 
-**1. Homepage**: live match, real results, city tabs and role cards.
+**1. Homepage**: video hero with the live match, what you can do in one line, city tabs and role cards.
 
 <img src="docs/wireframes/home.svg" alt="Homepage wireframe" width="100%">
 
@@ -710,7 +710,7 @@ Open **http://127.0.0.1:8000/**
 ## ✅ Testing & quality
 
 ```bash
-python manage.py test --parallel 4               # 775 tests
+python manage.py test --parallel 4               # 795 tests
 python manage.py check
 python manage.py makemigrations --check --dry-run
 DEBUG=False python manage.py check --deploy
@@ -776,6 +776,7 @@ Details and results are in [docs/QA_REPORT.md](docs/QA_REPORT.md).
 | 6 | Sports services marketplace and kit designer | Mustafa Al Ali | Thursday | 17 Dec 2026 | ✅ |
 | 7 | Player Passport, stats, achievements and dashboards | Murad Al Shehri · Mustafa Al Ali | Thursday | 17 Dec 2026 | ✅ |
 | 8 | Testing, performance, responsive polish, admin, docs and demo | Murad Al Shehri · Mustafa Al Ali | Friday | 18 Dec 2026 | ✅ |
+| 9 | Referee certificates, passport designs, admin restyle, homepage, menus and player area polish | Murad Al Shehri · Mustafa Al Ali | Sunday | 20 Dec 2026 | ✅ |
 
 **Next:** online payments · real-time chat · live match updates · native mobile apps · personalised recommendations.
 

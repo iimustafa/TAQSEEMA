@@ -6,7 +6,7 @@ A 12–15 minute live demo of Taqseema (تقسيمة), followed by questions. It
 
 - **Day before:**
   - Back up the database: `cp db.sqlite3 db-backup-$(date +%F).sqlite3`.
-  - Run `python manage.py test --parallel 4`. Expect `OK`, 775 tests.
+  - Run `python manage.py test --parallel 4`. Expect `OK`, 795 tests.
 - **One hour before:**
   - Run `DEBUG=True python manage.py seed_demo` (it refuses to run without `DEBUG=True`). It reuses the demo
     accounts that already exist and only works with the `demo_*` accounts. Note the demo password it prints. Don't
@@ -89,7 +89,7 @@ The folder `docs/screenshots/` holds backup screenshots for the slides:
 2. **Taqseema in one sentence**, and the six roles.
 3. **Architecture:** Django apps, roles and permissions, notifications (web push, email, SMS), AI providers.
 4. **Live demo** (the script above).
-5. **Quality:** 775 automated tests, a link crawl for every role, 608 phone and desktop layout checks, query counts
+5. **Quality:** 795 automated tests, a link crawl for every role, 608 phone and desktop layout checks, query counts
    per page cut by 35–40%.
 6. **Privacy and security:** passport privacy, private files, scout limits, production HTTPS settings.
 7. **Readiness:**

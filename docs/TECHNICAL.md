@@ -857,7 +857,7 @@ Phase 8 tests the whole platform role by role and polishes it for the demonstrat
 ### Running the checks
 
 ```bash
-python manage.py test --parallel 4          # 775 tests
+python manage.py test --parallel 4          # 795 tests
 python manage.py check
 python manage.py makemigrations --check --dry-run
 DEBUG=False ALLOWED_HOSTS=your.domain python manage.py check --deploy
