@@ -597,6 +597,7 @@
   }
   document.querySelectorAll(".o-nav").forEach(function (n) { slide(n, "o-nav__pill"); });
   document.querySelectorAll(".tabs").forEach(function (n) { slide(n, "tabs__pill"); });
+  document.querySelectorAll(".cat-pills").forEach(function (n) { slide(n, "cat-pills__pill"); });
 
   var greet = document.querySelector("[data-greet]");
   if (greet) {
@@ -639,10 +640,12 @@
     })(t0);
   }
 
-  var items = document.querySelectorAll("main .card, main .m-card, main .s-card, main .o-card, main .empty-box, main .o-filters:not(.o-filters--inline), body:not(.page-home) main .strip > div");
-  items.forEach(function (el, i) {
-    if (el.closest("[data-r], [data-split]")) return;
-    var nums = el.parentElement.classList.contains("strip") ? el.querySelectorAll("b.num") : [];
+  var RISE = "main .card, main .m-card, main .s-card, main .o-card, main .t-card, main .b-row, main .n-item, main .a-row, main .passport-card, main .d-table-wrap, main .empty-box, main .o-filters:not(.o-filters--inline), body:not(.page-home) main .strip > div";
+  var STATS = ".o-card__nums b.num, .passport-card__stats .num, .kpis b.num, .team-balance__score .num";
+  var order = new Map();
+  document.querySelectorAll(RISE).forEach(function (el) {
+    if (el.closest("[data-r], [data-split]") || (el.parentElement && el.parentElement.closest(RISE))) return;
+    var nums = el.parentElement.classList.contains("strip") ? el.querySelectorAll("b.num") : el.querySelectorAll(STATS);
     var fills = el.querySelectorAll("[data-fill]");
     function go() {
       nums.forEach(count);
@@ -653,8 +656,10 @@
       });
     }
     if (!io) { go(); return; }
+    var n = order.get(el.parentElement) || 0;
+    order.set(el.parentElement, n + 1);
     el.classList.add("js-rise");
-    el.style.setProperty("--rise", Math.min(i, 8) * 0.05 + "s");
+    el.style.setProperty("--rise", Math.min(n, 8) * 0.06 + "s");
     el.addEventListener("rise", go, { once: true });
     io.observe(el);
   });
