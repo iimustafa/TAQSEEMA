@@ -2,7 +2,7 @@
 <div class="ai-widget" data-ai data-ai-url="{% url 'assistant:panel' %}">
   <section class="ai-panel" id="ai-panel" role="dialog" aria-modal="false" aria-labelledby="ai-title" hidden data-ai-panel>
     <header class="ai-panel__head">
-      <img class="logo__mark logo__mark--img" src="{% static 'img/logo-mark.svg' %}?v=2" alt="" aria-hidden="true">
+      <img class="logo__mark logo__mark--img" src="{% static 'img/logo-mark.svg' %}?v=3" alt="" aria-hidden="true">
       <b id="ai-title">{% if user.is_organizer %}مساعد المنظم{% elif user.is_provider %}مساعد مقدم الخدمة{% else %}المساعد الذكي{% endif %}</b>
       <form method="post" action="{% url 'assistant:reset' %}" data-ai-reset>{% csrf_token %}<button class="btn btn--ghost btn--sm" type="submit">محادثة جديدة</button></form>
       <a class="ai-panel__icon" href="{% url 'assistant:chat' %}" aria-label="افتحه بصفحة كاملة" title="صفحة كاملة">⤢</a>
@@ -11,6 +11,6 @@
     <div class="chat ai-panel__body" aria-live="polite" data-ai-body><p class="muted ai-panel__loading">لحظة…</p></div>
   </section>
   <button type="button" class="ai-fab" aria-label="{% if user.is_organizer %}مساعد المنظم{% elif user.is_provider %}مساعد مقدم الخدمة{% else %}المساعد الذكي{% endif %}" aria-controls="ai-panel" aria-expanded="false" data-ai-toggle>
-    <img class="logo__mark logo__mark--img" src="{% static 'img/logo-mark.svg' %}?v=2" alt="" aria-hidden="true">
+    <img class="logo__mark logo__mark--img" src="{% static 'img/logo-mark.svg' %}?v=3" alt="" aria-hidden="true">
   </button>
 </div>

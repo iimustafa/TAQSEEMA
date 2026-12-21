@@ -34,8 +34,11 @@ class CardContentTests(WalletCase):
         self.player.save()
         card = data.content(self.player)
         text = json.dumps(card.__dict__, ensure_ascii=False)
-        for secret in ("w_player@test.local", "500000777", str(self.player.pk) + '"'):
+        for secret in ("w_player@test.local", "500000777"):
             self.assertNotIn(secret, text)
+        # The account id is never a field. (Checking the raw text failed on dates that end in the id, like the 21st.)
+        self.assertFalse({"id", "pk", "user", "user_id"} & set(card.__dict__))
+        self.assertNotIn(str(self.player.pk), [str(v) for v in card.__dict__.values() if not isinstance(v, int)])
         self.assertTrue(card.serial.startswith("KM-"))
         self.assertIsNone(card.rating)  # no ratings yet: unavailable, not 0
         self.assertEqual(card.missing, ["صورة شخصية"])

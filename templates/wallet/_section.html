@@ -10,7 +10,7 @@
     <div class="wallet-pass" aria-label="معاينة البطاقة" data-design="{{ wallet.design }}" data-design-target>
       <canvas class="wallet-pass__scene" data-tq-scene aria-hidden="true"></canvas>
       <div class="wallet-pass__top">
-        <img src="{% static 'img/logo-mark.svg' %}?v=2" alt="" width="30" height="30">
+        <img src="{% static 'img/logo-mark.svg' %}?v=3" alt="" width="30" height="30">
         <b class="wallet-pass__brand">TAQSEEMA</b>
         <span class="wallet-pass__sport"><small>الرياضة</small>{{ card.sport }}</span>
       </div>
@@ -28,7 +28,7 @@
         {% if card.rating is not None %}<div><dt>التقييم</dt><dd class="num">{{ card.rating }}</dd></div>{% endif %}
       </dl>
       <div class="wallet-pass__code">
-        <span class="wallet-pass__qr"><img src="{{ wallet.qr }}" alt="رمز بطاقة اللاعب" width="104" height="104" data-design-qr><img class="wallet-pass__qr-mark" src="{% static 'img/logo-mark.svg' %}?v=2" alt=""></span>
+        <span class="wallet-pass__qr"><img src="{{ wallet.qr }}" alt="رمز بطاقة اللاعب" width="104" height="104" data-design-qr><img class="wallet-pass__qr-mark" src="{% static 'img/logo-mark.svg' %}?v=3" alt=""></span>
         <span class="num" dir="ltr">{{ card.serial }}</span>
       </div>
     </div>

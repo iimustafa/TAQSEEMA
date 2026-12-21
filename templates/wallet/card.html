@@ -13,7 +13,7 @@
   <title>{{ card.name }} · جواز تقسيمة</title>
   <link rel="manifest" href="{% url 'wallet:card_manifest' serial key %}">
   <link rel="apple-touch-icon" href="{% url 'wallet:icon' 180 %}">
-  <link rel="icon" href="{% static 'img/logo-mark.svg' %}?v=2" type="image/svg+xml">
+  <link rel="icon" href="{% static 'img/logo-mark.svg' %}?v=3" type="image/svg+xml">
   <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700;800&family=Oswald:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'css/site.css' %}?v=47">
   <script src="{% static 'js/passport-scenes.js' %}?v=4" defer></script>
@@ -23,7 +23,7 @@
   <main class="pp-page__stage">
     <article class="pp" aria-label="جواز اللاعب {{ card.name }}">
       <header class="pp__top">
-        <img src="{% static 'img/logo-mark.svg' %}?v=2" alt="" width="30" height="30">
+        <img src="{% static 'img/logo-mark.svg' %}?v=3" alt="" width="30" height="30">
         <b>TAQSEEMA</b>
         <span class="pp__tag">PLAYER PASSPORT</span>
       </header>
@@ -41,7 +41,7 @@
         <div><dt>التقييم</dt><dd class="num">{% if card.rating is not None %}{{ card.rating }}{% else %}—{% endif %}</dd></div>
       </dl>
       <footer class="pp__foot">
-        <span class="pp__qr"><img src="{{ qr }}" alt="رمز جواز اللاعب" width="150" height="150"><img class="pp__qr-mark" src="{% static 'img/logo-mark.svg' %}?v=2" alt=""></span>
+        <span class="pp__qr"><img src="{{ qr }}" alt="رمز جواز اللاعب" width="150" height="150"><img class="pp__qr-mark" src="{% static 'img/logo-mark.svg' %}?v=3" alt=""></span>
         <dl class="pp__ids">
           <div><dt>رقم العضوية</dt><dd class="num" dir="ltr">{{ card.serial }}</dd></div>
           <div><dt>عضو من</dt><dd class="num">{{ card.member_since }}</dd></div>

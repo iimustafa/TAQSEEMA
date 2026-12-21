@@ -212,7 +212,7 @@ WEBPUSH_ALLOWED_HOSTS = env_list(
     "fcm.googleapis.com,updates.push.services.mozilla.com,push.services.mozilla.com,.push.apple.com,.notify.windows.com",
 )
 WEBPUSH_MAX_DEVICES = env_int("WEBPUSH_MAX_DEVICES", 10)
-PWA_VERSION = "2"  # bump to refresh what the service worker keeps for offline use
+PWA_VERSION = "3"  # bump to refresh what the service worker keeps for offline use
 
 # SMS for booking status: console (print only), unifonic or taqnyat. See notifications/sms.py.
 SMS_BACKEND = os.getenv("SMS_BACKEND", "console")
