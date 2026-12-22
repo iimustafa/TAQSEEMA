@@ -208,7 +208,7 @@ def push_body(note):
 
 def payload_for(note, preview=True):
     """What the iPhone and the Apple Watch show. With previews off, the lock screen and the watch show only
-    that something arrived, and the content stays in KAMMELNA."""
+    that something arrived, and the content stays in Taqseema."""
     category = note.category
     if preview:
         title, body = _short(note.title, TITLE_MAX), push_body(note)

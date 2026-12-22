@@ -157,7 +157,7 @@ class DesignViewTests(ProCase):
     def test_spec_download_is_a_brief_not_a_production_file(self):
         design = services.save(self.user, name="مواصفات", config=config())
         response = self.client.get(reverse("kits:spec", args=[design.pk]))
-        self.assertEqual(response["Content-Disposition"], f'attachment; filename="kammelna-kit-{design.pk}.json"')
+        self.assertEqual(response["Content-Disposition"], f'attachment; filename="taqseema-kit-{design.pk}.json"')
         data = json.loads(response.content)
         self.assertIn("مو ملف تصنيع", data["note"])
         self.assertEqual(data["colors"]["اللون الأساسي"], catalog.DEFAULT_CONFIG["colors"]["main"])

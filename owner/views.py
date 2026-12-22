@@ -284,7 +284,7 @@ def reports(request):
 
 def export_csv(bookings, first, last):
     response = HttpResponse(content_type="text/csv; charset=utf-8")
-    response["Content-Disposition"] = f'attachment; filename="kammelna-report-{first}-{last}.csv"'
+    response["Content-Disposition"] = f'attachment; filename="taqseema-report-{first}-{last}.csv"'
     response.write("﻿")  # so Excel reads Arabic as UTF-8
     writer = csv.writer(response)
     writer.writerow(["رقم الحجز", "الملعب", "العميل", "الجوال", "التاريخ", "من", "إلى", "المبلغ (ر.س)", "الحالة", "الحضور والدفع"])

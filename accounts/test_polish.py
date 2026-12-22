@@ -157,7 +157,7 @@ class DemoLeagueTests(TestCase):
         self.assertEqual(counts, (User.objects.count(), Team.objects.count(), Stadium.objects.count(), Tournament.objects.count()))
         made = User.objects.exclude(pk=real.pk)
         self.assertGreaterEqual(made.count(), 240)
-        self.assertFalse(made.exclude(email__endswith="@kammelna.test").exists())
+        self.assertFalse(made.exclude(email__endswith="@taqseema.test").exists())
         self.assertFalse(made.filter(first_name__in=["سارة", "ريم", "نورة", "فاطمة"]).exists())
         self.assertGreaterEqual(Stadium.objects.exclude(cover="").count(), 24)
         self.assertEqual(set(Tournament.objects.values_list("status", flat=True)), {"finished", "ongoing", "open"})

@@ -11,7 +11,7 @@ class ProfileInline(admin.StackedInline):
 
 
 @admin.register(User)
-class KammelnaUserAdmin(UserAdmin):
+class TaqseemaUserAdmin(UserAdmin):
     inlines = [ProfileInline]
     list_display = ("phone", "email", "first_name", "last_name", "role", "is_active", "date_joined")
     list_filter = ("role", "is_active", "is_staff")

@@ -8,8 +8,8 @@ app_name = "accounts"
 
 urlpatterns = [
     path("signup/", views.SignUpView.as_view(), name="signup"),
-    path("login/", views.KammelnaLoginView.as_view(), name="login"),
-    path("logout/", views.KammelnaLogoutView.as_view(), name="logout"),
+    path("login/", views.TaqseemaLoginView.as_view(), name="login"),
+    path("logout/", views.TaqseemaLogoutView.as_view(), name="logout"),
     # Forgotten password: ask for the email -> link sent -> choose a new password -> done.
     path("password/forgot/", auth_views.PasswordResetView.as_view(
         form_class=ResetRequestForm, template_name="accounts/password_reset.html",

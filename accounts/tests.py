@@ -339,7 +339,7 @@ class OwnerAccountTests(TestCase):
         self.assertRedirects(self.client.get(reverse("bookings:mine")), reverse("owner:overview"))
 
 
-@override_settings(SITE_URL="https://kammelna.example")
+@override_settings(SITE_URL="https://taqseema.example")
 class PasswordResetTests(TestCase):
     def setUp(self):
         self.user = make_user(phone="0551234567")
@@ -355,7 +355,7 @@ class PasswordResetTests(TestCase):
     def link_path(self, outbox):
         import re
 
-        match = re.search(r"https://kammelna\.example(/accounts/password/reset/[^\s\"<]+/)", outbox[0].body)
+        match = re.search(r"https://taqseema\.example(/accounts/password/reset/[^\s\"<]+/)", outbox[0].body)
         self.assertIsNotNone(match, outbox[0].body)
         return match.group(1)
 

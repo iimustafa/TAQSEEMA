@@ -29,7 +29,7 @@ def clean(data):
         raise DesignError("بيانات التصميم مو صحيحة.")
     out = copy.deepcopy(catalog.DEFAULT_CONFIG)
     sport = data.get("sport", out["sport"])
-    if sport == "futsal":  # designs saved before KAMMELNA became football-pitch only
+    if sport == "futsal":  # designs saved before Taqseema became football-pitch only
         sport = "football"
     out["sport"] = _choice(sport, catalog.SPORTS, "الرياضة")
     out["kit_type"] = _choice(data.get("kit_type", out["kit_type"]), catalog.KIT_TYPES, "نوع الطقم")

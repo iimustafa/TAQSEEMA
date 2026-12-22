@@ -466,7 +466,8 @@ def save_result(fixture, *, by, home_score, away_score, home_penalties=None, awa
     tournament = fixture.tournament
     _require_organizer(tournament, by, "تسجيل النتائج للمنظم بس.")
     with transaction.atomic():
-        fixture = Fixture.objects.select_for_update().select_related("tournament", "home__team", "away__team").get(pk=fixture.pk)
+        fixture = Fixture.objects.select_for_update(of=("self", "tournament")).select_related(
+            "tournament", "home__team", "away__team").get(pk=fixture.pk)
         tournament = fixture.tournament
         _require_live(tournament)
         if not fixture.ready:
@@ -532,7 +533,8 @@ def confirm_result(fixture, *, by):
     """Make a saved result official: the winner is decided from the score (or penalties) and moves on."""
     _require_organizer(fixture.tournament, by, "اعتماد النتائج للمنظم بس.")
     with transaction.atomic():
-        fixture = Fixture.objects.select_for_update().select_related("tournament", "home__team", "away__team").get(pk=fixture.pk)
+        fixture = Fixture.objects.select_for_update(of=("self", "tournament")).select_related(
+            "tournament", "home__team", "away__team").get(pk=fixture.pk)
         _require_live(fixture.tournament)
         if not fixture.ready:
             raise TournamentError("المباراة ما اكتمل طرفيها أو نتيجتها معتمدة.")
@@ -563,7 +565,8 @@ def award_walkover(fixture, *, by, side, note=""):
     if not note:
         raise TournamentError("اكتب سبب الفوز الإداري.")
     with transaction.atomic():
-        fixture = Fixture.objects.select_for_update().select_related("tournament", "home__team", "away__team").get(pk=fixture.pk)
+        fixture = Fixture.objects.select_for_update(of=("self", "tournament")).select_related(
+            "tournament", "home__team", "away__team").get(pk=fixture.pk)
         _require_live(fixture.tournament)
         if not fixture.ready:
             raise TournamentError("المباراة ما اكتمل طرفيها أو نتيجتها معتمدة.")

@@ -286,7 +286,8 @@ def entry_action(request, pk):
 def compare(request):
     watched = User.objects.filter(
         pk__in=WatchEntry.objects.filter(watchlist__scout=request.user).values("player_id")).select_related("profile")
-    chosen = [u for u in watched.filter(username__in=request.GET.getlist("p")[:4])]
+    picked = request.GET.getlist("p")[:4]
+    chosen = sorted(watched.filter(username__in=picked), key=lambda u: picked.index(u.username))
     rows = selectors.compare(request.user, chosen)
     return render(request, "scouting/compare.html", _ctx(
         request, watched=watched.order_by("first_name"), chosen={u.username for u in chosen},

@@ -1,6 +1,6 @@
 """Badge eligibility: a badge is awarded only from a finished assessment that meets its configured score.
 
-Badges are internal KAMMELNA skill badges. They are never presented as IFAB, federation or broadcasting
+Badges are internal Taqseema skill badges. They are never presented as IFAB, federation or broadcasting
 qualifications. Nothing in the ordinary user interface can award one; staff can revoke or outdate them in the admin.
 """
 from datetime import timedelta

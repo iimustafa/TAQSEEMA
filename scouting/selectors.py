@@ -1,6 +1,6 @@
 """Read-only queries for scouts. Numbers are counted from real records (player.stats rules); nothing is estimated.
 
-KAMMELNA doesn't record goals or assists, so they are reported as unavailable (None), never as zero.
+Taqseema doesn't record goals or assists, so they are reported as unavailable (None), never as zero.
 """
 import zlib
 from datetime import timedelta
@@ -88,7 +88,7 @@ def card(scout, player):
         "player": player, "profile": profile, "age": policy.age(profile.date_of_birth),
         "privacy": p, "show_stats": p.show_stats, "show_passport": p.show_passport,
         "can_contact": p.accept_contact, "can_invite": p.accept_trials,
-        "goals": None, "assists": None,  # not recorded on KAMMELNA
+        "goals": None, "assists": None,  # not recorded on Taqseema
     }
     if p.show_stats:
         numbers = stats.summary(player)

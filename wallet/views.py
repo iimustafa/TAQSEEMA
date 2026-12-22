@@ -117,9 +117,13 @@ def icon(request, size):
 def card_worker(request):
     """Keeps the last card on the phone so it opens without internet (network first, cache as fallback)."""
     script = """
-const CACHE = "kammelna-card-v1";
+const CACHE = "taqseema-card-v1";
 self.addEventListener("install", () => self.skipWaiting());
-self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
+self.addEventListener("activate", (e) => e.waitUntil(
+  caches.keys()
+    .then((names) => Promise.all(names.filter((n) => n.includes("-card-") && n !== CACHE).map((n) => caches.delete(n))))
+    .then(() => self.clients.claim())
+));
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
   e.respondWith(fetch(e.request).then((res) => {

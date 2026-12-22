@@ -373,7 +373,7 @@
     toPng(side, 4).then(function (blob) {
       var a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "kammelna-kit-" + side + ".png";
+      a.download = "taqseema-kit-" + side + ".png";
       document.body.appendChild(a);
       a.click();
       setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);

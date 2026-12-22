@@ -166,7 +166,7 @@ def spec(request, pk):
     config = schema.clean(design.config)
     rows, colors = schema.summary(config)
     data = {
-        "kammelna_jersey_design": 1, "note": "معاينة تصميم من تقسيمة، مو ملف تصنيع جاهز.",
+        "taqseema_jersey_design": 1, "note": "معاينة تصميم من تقسيمة، مو ملف تصنيع جاهز.",
         "name": design.name, "owner": design.owner.get_full_name() or design.owner.username,
         "team": design.team.name if design.team else "", "updated_at": design.updated_at.isoformat(),
         "summary": dict(rows), "colors": dict(colors), "config": config,
@@ -174,5 +174,5 @@ def spec(request, pk):
                   for key, field in FILES.items() if getattr(design, field)},
     }
     response = HttpResponse(json.dumps(data, ensure_ascii=False, indent=2), content_type="application/json; charset=utf-8")
-    response["Content-Disposition"] = f'attachment; filename="kammelna-kit-{design.pk}.json"'
+    response["Content-Disposition"] = f'attachment; filename="taqseema-kit-{design.pk}.json"'
     return response

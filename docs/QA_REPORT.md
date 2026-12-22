@@ -196,7 +196,7 @@ All five menus now include «◐ المظهر». The server enforces every rule 
 | Scout notes are private: not shown in the admin | PASS |
 | Scouting audit log is append-only in the admin | PASS |
 | Passport privacy, including the links that point to passports | **FIXED** |
-| Real user accounts were not modified during testing | PASS: only `demo_*` accounts with `@kammelna.test` emails were changed |
+| Real user accounts were not modified during testing | PASS: only `demo_*` accounts with `@taqseema.test` emails were changed |
 | No real SMS, email or payments sent | PASS: SMS and email print to the console; payments are not implemented |
 
 ---

@@ -346,7 +346,8 @@ def act(user, item, action, *, note="", price=None, proposed_day=None, proposed_
     now = now or timezone.now()
     note = (note or "").strip()[:400]
     with transaction.atomic():
-        item = ServiceRequest.objects.select_for_update().select_related("service__provider", "requester", "design").get(pk=item.pk)
+        item = ServiceRequest.objects.select_for_update(of=("self",)).select_related(
+            "service__provider", "requester", "design").get(pk=item.pk)
         if action not in dict(actions(user, item, now)):
             raise MarketError("ما تقدر تسوي هالشي على الطلب الحين.")
         before = item.status

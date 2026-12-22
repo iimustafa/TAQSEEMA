@@ -6,7 +6,7 @@ accepting, and only the tournament's organizer can send these requests or rate t
 """
 from datetime import datetime, time, timedelta
 
-from django.db.models import Avg, Count, Q
+from django.db.models import Avg, Count, F, Q
 from django.utils import timezone
 
 from professionals import services as pro_services
@@ -50,7 +50,7 @@ def candidates(tournament, kind, *, city="", query=""):
         qs = qs.filter(Q(city=city) | Q(service_cities__icontains=city))
     if query:
         qs = qs.filter(Q(display_name__icontains=query) | Q(user__username__icontains=query))
-    return qs.order_by("-score", "-reviews_count", "display_name")
+    return qs.order_by(F("score").desc(nulls_last=True), "-reviews_count", "display_name")
 
 
 def default_start(tournament):

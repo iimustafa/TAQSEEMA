@@ -100,7 +100,7 @@ class RegistrationTests(CupCase):
         small = make_team("small", size=2)
         with self.assertRaisesMessage(TournamentError, "3"):
             services.register(self.t, small, by=small.captain)
-        # KAMMELNA is football-only now, but a team saved before that with another sport is still refused.
+        # Taqseema is football-only now, but a team saved before that with another sport is still refused.
         futsal = make_team("futsal", sport="futsal")
         with self.assertRaisesMessage(TournamentError, "البطولة لـكرة قدم"):
             services.register(self.t, futsal, by=futsal.captain)

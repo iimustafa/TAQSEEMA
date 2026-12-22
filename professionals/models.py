@@ -1,6 +1,6 @@
 """Sports professionals: photographers, commentators and referees.
 
-A professional profile is an add-on to an existing KAMMELNA account (one per kind), never a separate account.
+A professional profile is an add-on to an existing Taqseema account (one per kind), never a separate account.
 Assessments, badges and hiring requests all hang off the same account.
 """
 import uuid
@@ -654,7 +654,7 @@ class RefereeAnswer(models.Model):
 # ---------------------------------------------------------------- badges
 
 class BadgeDefinition(models.Model):
-    """An internal KAMMELNA skill badge. Never an official IFAB, federation or broadcasting qualification."""
+    """An internal Taqseema skill badge. Never an official IFAB, federation or broadcasting qualification."""
 
     slug = models.SlugField("المعرّف", max_length=40, unique=True, allow_unicode=True)
     name = models.CharField("اسم الشارة", max_length=60)

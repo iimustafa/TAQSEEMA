@@ -125,7 +125,7 @@ class CompareTests(ScoutCase):
         self.assertEqual(played["values"], [0, "hidden"])  # hidden stays hidden, never a number
         self.assertEqual(played["leaders"], [])  # 0 leads nothing
         goals = next(s for s in board["stats"] if s["key"] == "goals")
-        self.assertEqual(goals["values"], [None, None])  # not recorded in KAMMELNA
+        self.assertEqual(goals["values"], [None, None])  # not recorded in Taqseema
         self.assertFalse(any(p["winner"] for p in board["players"]))
         self.assertContains(response, 'id="h2h-data"')
         # a single player gets the table only, no versus screen

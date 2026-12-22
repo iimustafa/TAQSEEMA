@@ -6,7 +6,7 @@ from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 
 from django.conf import settings
-from django.db.models import Avg, Count, Q
+from django.db.models import Avg, Count, F, Q
 from django.utils import timezone
 from django.utils.formats import date_format
 
@@ -324,7 +324,7 @@ def search_crew(user, kind, city=None):
         "availability": p.get_availability_display(), "rating": round(p.score, 1) if p.score else None, "rated_jobs": p.jobs,
         "price_from_sar": _money(p.price_from) if p.price_from is not None else None, "price_unit": "",
         "verified": p.verification == "verified", "url": p.get_absolute_url(),
-    } for p in qs.order_by("-score", "-jobs", "display_name")[:MAX_ROWS]]
+    } for p in qs.order_by(F("score").desc(nulls_last=True), "-jobs", "display_name")[:MAX_ROWS]]
     services = Service.objects.active().filter(category=kind).exclude(provider=user).select_related("provider__profile")
     if city:
         services = services.filter(city=city)

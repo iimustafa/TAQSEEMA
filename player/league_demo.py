@@ -3,7 +3,7 @@
 Players, teams, stadiums with photos, played matches with ratings and MVP votes, upcoming and live open matches,
 tournaments (finished, ongoing and open for registration), stadium reviews and a kit for every team.
 
-Every account made here is a demo account: username ``demo_lg_…``, email ``…@kammelna.test`` and no usable
+Every account made here is a demo account: username ``demo_lg_…``, email ``…@taqseema.test`` and no usable
 password. Names are male, as the demo data rules ask. Built on the models directly so no email, SMS or push is sent.
 Running it again changes nothing once the league exists (it only refreshes the demo stadium photos).
 """
@@ -66,7 +66,7 @@ MARK = "demo_lg_"
 def _user(username, first, last, phone, role=User.Role.PLAYER):
     user, created = User.objects.get_or_create(
         username=username,
-        defaults={"first_name": first, "last_name": last, "email": f"{username}@kammelna.test", "phone": phone, "role": role},
+        defaults={"first_name": first, "last_name": last, "email": f"{username}@taqseema.test", "phone": phone, "role": role},
     )
     if created:
         user.set_unusable_password()

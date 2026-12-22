@@ -3,7 +3,7 @@ from datetime import time, timedelta
 from decimal import Decimal
 
 import anthropic
-import httpx
+import httpx2 as httpx
 from anthropic.types.beta import BetaMessage
 from django.template import Context, Template
 from django.test import TestCase, override_settings

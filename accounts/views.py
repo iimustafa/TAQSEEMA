@@ -49,7 +49,7 @@ class SignUpView(CreateView):
         return response
 
 
-class KammelnaLoginView(LoginView):
+class TaqseemaLoginView(LoginView):
     form_class = LoginForm
     template_name = "accounts/login.html"
     redirect_authenticated_user = True
@@ -63,7 +63,7 @@ class KammelnaLoginView(LoginView):
         return super().form_valid(form)
 
 
-class KammelnaLogoutView(LogoutView):
+class TaqseemaLogoutView(LogoutView):
     def post(self, request, *args, **kwargs):
         messages.info(request, "طلعت من حسابك. نشوفك بالملعب!")
         return super().post(request, *args, **kwargs)

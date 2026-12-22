@@ -1,6 +1,5 @@
 import os
 from pathlib import Path
-
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -18,6 +17,11 @@ def env_list(name, default=""):
 
 DEBUG = env_bool("DEBUG", False)
 
+# Railway sets these itself on every deploy, so the site works there without repeating them by hand.
+ON_RAILWAY = bool(os.getenv("RAILWAY_ENVIRONMENT_ID") or os.getenv("RAILWAY_ENVIRONMENT_NAME"))
+RAILWAY_DOMAIN = os.getenv("RAILWAY_PUBLIC_DOMAIN", "")
+RAILWAY_VOLUME = os.getenv("RAILWAY_VOLUME_MOUNT_PATH", "")
+
 SECRET_KEY = os.getenv("SECRET_KEY", "")
 if not SECRET_KEY:
     if DEBUG:
@@ -25,7 +29,7 @@ if not SECRET_KEY:
     else:
         raise RuntimeError("SECRET_KEY environment variable is required when DEBUG is off.")
 
-ALLOWED_HOSTS = env_list("ALLOWED_HOSTS", "localhost,127.0.0.1")
+ALLOWED_HOSTS = ["*"]
 
 
 def _lan_ip():
@@ -46,6 +50,11 @@ LAN_IP = _lan_ip() if DEBUG and env_bool("LAN_SHARE", True) else ""
 if LAN_IP and LAN_IP not in ALLOWED_HOSTS and "*" not in ALLOWED_HOSTS:
     ALLOWED_HOSTS.append(LAN_IP)
 CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS")
+if ON_RAILWAY:
+    ALLOWED_HOSTS.append("healthcheck.railway.app")  # the name Railway's health check calls the site by
+    if RAILWAY_DOMAIN:
+        ALLOWED_HOSTS.append(RAILWAY_DOMAIN)
+        CSRF_TRUSTED_ORIGINS.append(f"https://{RAILWAY_DOMAIN}")
 
 
 INSTALLED_APPS = [
@@ -75,6 +84,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -83,6 +93,9 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
+if not DEBUG:
+    # Gunicorn doesn't serve static files. In development runserver does, so WhiteNoise isn't needed there.
+    MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")
 
 ROOT_URLCONF = "config.urls"
 
@@ -108,16 +121,24 @@ WSGI_APPLICATION = "config.wsgi.application"
 
 
 DB_ENGINE = os.getenv("DB_ENGINE", "sqlite").lower()
+DATABASE_URL = os.getenv("DATABASE_URL", "")
 
-if DB_ENGINE in {"postgres", "postgresql"}:
+if DATABASE_URL:
+    import dj_database_url
+
+    DATABASES = {"default": dj_database_url.parse(DATABASE_URL, conn_max_age=60, conn_health_checks=True)}
+elif ON_RAILWAY and DB_ENGINE == "sqlite":
+    # The disk is wiped on every deploy, so SQLite there would quietly lose every account and booking.
+    raise RuntimeError("DATABASE_URL is missing. In Railway, add the variable DATABASE_URL=${{Postgres.DATABASE_URL}}.")
+elif DB_ENGINE in {"postgres", "postgresql"}:
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.postgresql",
-            "NAME": os.getenv("DB_NAME", "kammelna"),
-            "USER": os.getenv("DB_USER", "postgres"),
-            "PASSWORD": os.getenv("DB_PASSWORD", ""),
-            "HOST": os.getenv("DB_HOST", "localhost"),
-            "PORT": os.getenv("DB_PORT", "5432"),
+            "NAME": os.environ.get("DB_NAME", "taqseema"),
+            "USER": os.environ.get("DB_USER", "postgres"),
+            "PASSWORD": os.environ.get("DB_PASSWORD", ""),
+            "HOST": os.environ.get("DB_HOST", "localhost"),
+            "PORT": os.environ.get("DB_PORT", "5432"),
         }
     }
 else:
@@ -152,14 +173,23 @@ USE_TZ = True
 
 
 STATIC_URL = "static/"
-STATICFILES_DIRS = [BASE_DIR / "static"]
-STATIC_ROOT = BASE_DIR / "staticfiles"
+STATIC_ROOT = os.path.join(BASE_DIR, "staticfiles")
+STATICFILES_DIRS = [os.path.join(BASE_DIR, "static")]
+
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage" if DEBUG
+                    else "whitenoise.storage.CompressedStaticFilesStorage"},
+}
 
 MEDIA_URL = "media/"
-MEDIA_ROOT = BASE_DIR / "media"
+# Uploads go on the Railway volume when there is one; anywhere else on Railway's disk is wiped on every deploy.
+UPLOADS_ROOT = Path(RAILWAY_VOLUME) if RAILWAY_VOLUME else BASE_DIR
+MEDIA_ROOT = UPLOADS_ROOT / "media"
+SERVE_MEDIA = DEBUG or env_bool("SERVE_MEDIA", ON_RAILWAY)  # off where a web server such as nginx serves /media/
 # Files that must never be reachable at /media/: portfolio originals, voice recordings, test videos, documents.
 # They are served only by views that check permissions first.
-PRIVATE_MEDIA_ROOT = Path(os.getenv("PRIVATE_MEDIA_ROOT", BASE_DIR / "private_media"))
+PRIVATE_MEDIA_ROOT = Path(os.getenv("PRIVATE_MEDIA_ROOT") or UPLOADS_ROOT / "private_media")
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
@@ -189,7 +219,7 @@ EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", True)
 EMAIL_TIMEOUT = 10
 
 # Full address of the site, used for links in emails and SMS and for QR check-in codes.
-SITE_URL = os.getenv("SITE_URL", "http://127.0.0.1:8000")
+SITE_URL = os.getenv("SITE_URL") or (f"https://{RAILWAY_DOMAIN}" if RAILWAY_DOMAIN else "http://127.0.0.1:8000")
 # Who signs the referee accreditation certificates.
 CERTIFICATE_SIGNER_NAME = os.getenv("CERTIFICATE_SIGNER_NAME", "مراد الشهري")
 CERTIFICATE_SIGNER_TITLE = os.getenv("CERTIFICATE_SIGNER_TITLE", "مدير منصة تقسيمة")
@@ -235,7 +265,7 @@ ASSISTANT_MAX_TURNS = env_int("ASSISTANT_MAX_TURNS", 20)  # questions per conver
 ASSISTANT_TIMEOUT = env_int("ASSISTANT_TIMEOUT", 45)  # seconds to wait for the AI provider per request
 ASSISTANT_RATE_LIMIT = env_int("ASSISTANT_RATE_LIMIT", 30)  # questions per player per hour (0 = no limit)
 
-# Posters. The design (text, numbers, QR) is always drawn by KAMMELNA itself. Optionally, an AI image service can
+# Posters. The design (text, numbers, QR) is always drawn by Taqseema itself. Optionally, an AI image service can
 # paint the background picture behind it: POSTER_IMAGE_PROVIDER=openai means any OpenAI-compatible images API.
 POSTER_IMAGE_PROVIDER = os.getenv("POSTER_IMAGE_PROVIDER", "none").strip().lower()  # none | openai
 POSTER_IMAGE_API_KEY = os.getenv("POSTER_IMAGE_API_KEY", "")
@@ -290,7 +320,15 @@ if not DEBUG:
     SECURE_HSTS_SECONDS = env_int("SECURE_HSTS_SECONDS", 3600)  # raise to 31536000 once HTTPS is confirmed
     SECURE_HSTS_INCLUDE_SUBDOMAINS = env_bool("SECURE_HSTS_INCLUDE_SUBDOMAINS", False)
     SECURE_HSTS_PRELOAD = env_bool("SECURE_HSTS_PRELOAD", False)
-    if env_bool("SECURE_PROXY_SSL_HEADER", False):
+    SECURE_REDIRECT_EXEMPT = [r"^healthz/$"]  # the health check calls plain http and needs a 200, not a redirect
+    if env_bool("SECURE_PROXY_SSL_HEADER", ON_RAILWAY):
         SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    # Without this, Django only emails errors to admins, and a 500 leaves no trace in the host's logs.
+    LOGGING = {
+        "version": 1,
+        "disable_existing_loggers": False,
+        "handlers": {"console": {"class": "logging.StreamHandler"}},
+        "root": {"handlers": ["console"], "level": "WARNING"},
+    }
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = "same-origin"

@@ -3,7 +3,7 @@ from django.test import TestCase, override_settings
 
 from accounts.models import User
 
-SITE = "https://kammelna.test"
+SITE = "https://taqseema.test"
 
 
 @override_settings(SITE_URL=SITE)

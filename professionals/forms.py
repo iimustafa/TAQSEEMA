@@ -96,7 +96,7 @@ class QualificationForm(forms.ModelForm):
 
 
 class _EventLinks(forms.ModelForm):
-    """Match / tournament pickers limited to the photographer's own events in KAMMELNA."""
+    """Match / tournament pickers limited to the photographer's own events in Taqseema."""
 
     def __init__(self, *args, user, **kwargs):
         super().__init__(*args, **kwargs)

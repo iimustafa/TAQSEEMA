@@ -1,4 +1,4 @@
-"""PNG images for the home-screen card, drawn with Pillow in KAMMELNA's colors and fonts.
+"""PNG images for the home-screen card, drawn with Pillow in Taqseema's colors and fonts.
 
 The brand mark is the site's logo (static/img/logo-mark.svg): a slanted violet tile with a ring of six players, the
 sixth in mint (the one who completes the team), around a mint ball.

@@ -32,7 +32,7 @@ def _players(base):
     for i, (first, last) in enumerate(EXTRA_PLAYERS, start=20):
         user, created = User.objects.get_or_create(
             username=f"demo_p{i}",
-            defaults={"first_name": first, "last_name": last, "email": f"demo_p{i}@kammelna.test", "phone": f"+9665000000{i}"},
+            defaults={"first_name": first, "last_name": last, "email": f"demo_p{i}@taqseema.test", "phone": f"+9665000000{i}"},
         )
         if created:
             user.set_unusable_password()
@@ -210,7 +210,7 @@ def seed_player_area(player, organizer, owner, stdout=None):
     # Marketplace
     provider, created = User.objects.get_or_create(
         username="demo_provider",
-        defaults={"first_name": "ريان", "last_name": "الزهراني", "email": "demo_provider@kammelna.test", "phone": "+966500000004", "role": User.Role.PROVIDER},
+        defaults={"first_name": "ريان", "last_name": "الزهراني", "email": "demo_provider@taqseema.test", "phone": "+966500000004", "role": User.Role.PROVIDER},
     )
     if created:
         from accounts.management.commands.seed_demo import DEMO_PASSWORD

@@ -3,7 +3,7 @@ from django.core.management.base import BaseCommand, CommandError
 
 from accounts.models import Profile, User
 
-DEMO_PASSWORD = "kammelna-demo-2026"
+DEMO_PASSWORD = "taqseema-demo-2026"
 
 DEMO_USERS = [
     {
@@ -35,7 +35,7 @@ class Command(BaseCommand):
         for data in DEMO_USERS:
             profile_data = data.pop("profile", {})
             user, created = User.objects.get_or_create(
-                username=data["username"], defaults={**data, "email": f"{data['username']}@kammelna.test"}
+                username=data["username"], defaults={**data, "email": f"{data['username']}@taqseema.test"}
             )
             if created:
                 user.set_password(DEMO_PASSWORD)

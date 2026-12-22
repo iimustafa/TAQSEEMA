@@ -112,7 +112,7 @@ def seed_scout(scout, stdout=None):
 def _requests(scout, players):
     if ScoutRequest.objects.filter(scout=scout).exists():
         return
-    contact = "majed.scout@kammelna.test"
+    contact = "majed.scout@taqseema.test"
     plan = [
         ("demo_c13", ScoutRequest.Kind.TRIAL, dict(trial_type="academy", title="تجربة أداء أكاديمية الشباب",
                                                    proposed_at=timezone.now() + timedelta(days=9), venue="ملعب الأكاديمية، الرياض",

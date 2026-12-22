@@ -83,7 +83,7 @@ def add_photos(profile, files, *, album=None, category=None):
 
 
 def verified_event(item):
-    """A photo counts as official KAMMELNA event work only if the photographer was hired for that event and finished."""
+    """A photo counts as official Taqseema event work only if the photographer was hired for that event and finished."""
     target = item.match_id or item.tournament_id or (item.album and (item.album.match_id or item.album.tournament_id))
     if not target:
         return False

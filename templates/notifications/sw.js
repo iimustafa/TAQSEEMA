@@ -1,8 +1,8 @@
-{% load static %}/* KAMMELNA service worker (version {{ version }}).
+{% load static %}/* Taqseema service worker (version {{ version }}).
    - Offline: pages always come from the network; when there is none, a small offline page is shown.
      Signed-in pages are never stored, so nothing private stays on the device.
-   - Push: shows KAMMELNA notifications and opens the right page when one is tapped. */
-const CACHE = "kammelna-app-{{ version }}";
+   - Push: shows Taqseema notifications and opens the right page when one is tapped. */
+const CACHE = "taqseema-app-{{ version }}";
 const OFFLINE = "{% url 'offline' %}";
 const KEEP = [OFFLINE, "{% static 'css/site.css' %}?v=22", "{% static 'img/logo-mark.svg' %}?v=3", "{% url 'wallet:icon' 192 %}"];
 
@@ -13,7 +13,7 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
-      .then((names) => Promise.all(names.filter((n) => n.startsWith("kammelna-app-") && n !== CACHE).map((n) => caches.delete(n))))
+      .then((names) => Promise.all(names.filter((n) => n.includes("-app-") && n !== CACHE).map((n) => caches.delete(n))))
       .then(() => self.clients.claim())
   );
 });
@@ -50,7 +50,7 @@ self.addEventListener("push", (event) => {
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   const target = new URL(event.notification.data && event.notification.data.url || "/notifications/", self.location.origin);
-  if (target.origin !== self.location.origin) return;  // only KAMMELNA pages
+  if (target.origin !== self.location.origin) return;  // only Taqseema pages
   event.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((windows) => {
     for (const client of windows) {
       if (new URL(client.url).origin === self.location.origin && "focus" in client) {

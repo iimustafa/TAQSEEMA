@@ -21,14 +21,14 @@ from .data import match_data, tournament_data
 from .models import GeneratedPoster
 from .render import LAYOUTS, SIZES, ar, render, wrap, font
 
-MEDIA = tempfile.mkdtemp(prefix="kammelna-posters-")
+MEDIA = tempfile.mkdtemp(prefix="taqseema-posters-")
 
 
 def png_size(data):
     return Image.open(io.BytesIO(data)).size
 
 
-@override_settings(MEDIA_ROOT=MEDIA, SITE_URL="https://kammelna.test")
+@override_settings(MEDIA_ROOT=MEDIA, SITE_URL="https://taqseema.test")
 class PosterSetup(TestCase):
     @classmethod
     def tearDownClass(cls):
@@ -58,7 +58,7 @@ class DataTests(PosterSetup):
         self.assertEqual(data.price, "25 ر.س")
         self.assertEqual(data.stat[0], "8")  # 10 places, organizer + one player joined
         self.assertIn(("الملعب", "ملعب النخبة"), data.facts)
-        self.assertEqual(data.url, f"https://kammelna.test{self.match.get_absolute_url()}")
+        self.assertEqual(data.url, f"https://taqseema.test{self.match.get_absolute_url()}")
         self.assertEqual(data.date_big, str(timezone.localtime(self.match.start).day))
 
     def test_tournament_data_is_real(self):

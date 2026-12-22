@@ -1,6 +1,6 @@
 """One place to tell a user something: an in-app notification, then push, email and SMS.
 
-Every notification in KAMMELNA goes through ``notify``. It applies, in order: the category must be relevant
+Every notification in Taqseema goes through ``notify``. It applies, in order: the category must be relevant
 to the account (categories.relevant), the user's preferences for that category, idempotency (``key``), and
 a safe destination URL. Push, email and SMS go out after the surrounding transaction commits, and never
 raise, so a failed delivery can't undo a booking or a match join.
@@ -77,7 +77,7 @@ def wants(user, channel):
 
 
 def safe_url(url):
-    """Only addresses inside KAMMELNA: a path like /matches/3/, or a full link to SITE_URL."""
+    """Only addresses inside Taqseema: a path like /matches/3/, or a full link to SITE_URL."""
     if not url:
         return ""
     url = str(url).strip()

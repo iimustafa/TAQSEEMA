@@ -1,8 +1,8 @@
 """The sports services marketplace (السوق الرياضي): listings, booking requests, quotes and reviews.
 
-One KAMMELNA account can offer several services. A photographer, commentator or referee listing links to the
+One Taqseema account can offer several services. A photographer, commentator or referee listing links to the
 account's crew profile (professionals.ProfessionalProfile), so portfolio, voice samples, badges and verified
-qualifications are shown from there and never copied. Payments are not processed on KAMMELNA: a booking ends at an
+qualifications are shown from there and never copied. Payments are not processed on Taqseema: a booking ends at an
 agreed price that both sides confirmed, and the money is settled between them.
 """
 from datetime import datetime, time, timedelta

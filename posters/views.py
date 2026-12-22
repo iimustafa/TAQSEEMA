@@ -56,7 +56,7 @@ def preview(request, kind, pk):
     response = HttpResponse(png, content_type="image/png")
     response["Cache-Control"] = "private, no-store"
     if request.GET.get("download"):
-        response["Content-Disposition"] = f'attachment; filename="kammelna-{kind}-{pk}-{size}.png"'
+        response["Content-Disposition"] = f'attachment; filename="taqseema-{kind}-{pk}-{size}.png"'
     return response
 
 
@@ -84,7 +84,7 @@ def _own_poster(request, poster_pk):
 @login_required
 def download(request, poster_pk):
     poster = _own_poster(request, poster_pk)
-    name = f"kammelna-{poster.kind}-{poster.subject.pk}-{poster.size}.png"
+    name = f"taqseema-{poster.kind}-{poster.subject.pk}-{poster.size}.png"
     return FileResponse(poster.image.open("rb"), as_attachment=True, filename=name, content_type="image/png")
 
 

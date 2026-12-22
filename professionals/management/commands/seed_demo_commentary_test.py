@@ -1,4 +1,4 @@
-"""A development-only commentary test, built from a clip KAMMELNA draws itself.
+"""A development-only commentary test, built from a clip Taqseema draws itself.
 
 The clip is an animated pitch with a text card on screen at the moment of each event, so the event timeline is
 true by construction: nothing is taken from a real match and no football event is invented about real people.
@@ -96,7 +96,7 @@ def render(path):
 
 
 class Command(BaseCommand):
-    help = "Create a clearly labelled demo commentary test from a clip KAMMELNA draws (development only)."
+    help = "Create a clearly labelled demo commentary test from a clip Taqseema draws (development only)."
 
     def add_arguments(self, parser):
         parser.add_argument("--replace", action="store_true", help="Rebuild the demo clip and its events.")

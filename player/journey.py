@@ -1,6 +1,6 @@
 """A player's sporting journey, from real records only.
 
-Two kinds of games exist on KAMMELNA:
+Two kinds of games exist on Taqseema:
 
 * Open matches (matches.Match): the platform records who joined, who showed up, ratings and MVP votes. It does not
   record a score, goals or assists, so those are never shown for open matches (not even as zero).
@@ -71,7 +71,7 @@ def _fixture_when(fixture):
     return fixture.scheduled_at or fixture.confirmed_at or _aware(fixture.tournament.starts_on)
 
 
-_MEMO = ContextVar("kammelna_player_memo", default=None)
+_MEMO = ContextVar("taqseema_player_memo", default=None)
 
 
 def memo_for(user):

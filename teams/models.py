@@ -11,7 +11,7 @@ SQUAD_LIMIT = 30
 
 
 class Sport(models.TextChoices):
-    # KAMMELNA is for football pitches only (no indoor futsal halls).
+    # Taqseema is for football pitches only (no indoor futsal halls).
     FOOTBALL = "football", "كرة قدم"
 
 

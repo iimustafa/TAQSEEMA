@@ -299,8 +299,8 @@ class CenterTests(Setup):
         self.assertEqual(safe_url("//evil.example/x"), "")
         self.assertEqual(safe_url("javascript:alert(1)"), "")
         self.assertEqual(safe_url("/matches/3/"), "/matches/3/")
-        with override_settings(SITE_URL="https://kammelna.test"):
-            self.assertEqual(safe_url("https://kammelna.test/me/"), "/me/")
+        with override_settings(SITE_URL="https://taqseema.test"):
+            self.assertEqual(safe_url("https://taqseema.test/me/"), "/me/")
         note = notify(self.player, K.TEAM, "رابط برّا", url="https://evil.example/")
         self.assertEqual(note.url, "")
 

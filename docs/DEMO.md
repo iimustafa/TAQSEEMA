@@ -37,7 +37,7 @@ A 12–15 minute live demo of Taqseema (تقسيمة), followed by questions. It
 | `demo_scout` | Talent scout | ماجد الشهري |
 | `admin` | Site admin | — |
 
-All accounts are demo data with `@kammelna.test` email addresses.
+All accounts are demo data with `@taqseema.test` email addresses.
 
 ## Script
 

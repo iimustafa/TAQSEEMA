@@ -898,7 +898,7 @@ per-page caching) are in `accounts/test_release.py`.
 ### Logo, homepage and role cards
 
 - **Name:** «تقسيمة» (Taqseema), the word for splitting the players into two sides before a friendly game.
-  The tagline is «جمّع الربع، وابدأ التقسيمة.» Code names (folders, the `kammelna.test` demo emails) are unchanged.
+  The tagline is «جمّع الربع، وابدأ التقسيمة.» Demo emails use `taqseema.test`.
 - **Logo:** a ring of six players around a ball, with the sixth player in mint: the one who completes the team.
 - **Page-change screen** (`templates/partials/loader.html`, the loader block in `site.css` and `site.js`): when a
   link or form inside the site opens another page, the logo's six players light up one by one, the mint sixth
@@ -952,7 +952,7 @@ The jersey designer has 14 ready-made kits:
 | Tournaments | 12: finished, ongoing and open for registration |
 | Stadium reviews | Yes |
 
-Every account it makes is a demo account (`demo_lg_…`, `@kammelna.test`, no usable password). Running
+Every account it makes is a demo account (`demo_lg_…`, `@taqseema.test`, no usable password). Running
 `seed_demo` again changes nothing.
 
 **Homepage video:** no freely licensed footage of the Saudi Pro League was found, and broadcast footage needs the

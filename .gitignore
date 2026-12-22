@@ -222,7 +222,7 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-# KAMMELNA local files
+# Taqseema local files
 /media/
 /private_media/
 /staticfiles/

@@ -1,4 +1,4 @@
-/* KAMMELNA commentary recorder: records the microphone (optionally in sync with a test clip),
+/* Taqseema commentary recorder: records the microphone (optionally in sync with a test clip),
    previews, and uploads with progress. The server re-checks type, size, duration and consent. */
 (function () {
   "use strict";

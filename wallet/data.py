@@ -2,7 +2,7 @@
 
 Only information the player already shows on their public Player Passport: name, photo, position, city, and
 statistics counted from real records (player.stats). Never phone numbers, emails, notes, or the database id.
-KAMMELNA doesn't record goals or assists and has no player verification, so those are left off the card
+Taqseema doesn't record goals or assists and has no player verification, so those are left off the card
 rather than shown as zero.
 """
 import hashlib

@@ -1,6 +1,6 @@
 """Draw a poster as a PNG with Pillow.
 
-Everything on the poster (titles, dates, prices, the QR code) is drawn here from PosterData, in KAMMELNA's own
+Everything on the poster (titles, dates, prices, the QR code) is drawn here from PosterData, in Taqseema's own
 colors and fonts. This is a template design, not AI art: the only optional AI part is a background picture
 (backgrounds.py), and text is never left to an image model.
 

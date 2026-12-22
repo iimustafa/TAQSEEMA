@@ -356,7 +356,7 @@ flowchart LR
 | `notifications` | Notification centre, preferences, email, SMS and Web Push delivery |
 
 ```text
-KAMMELNA/
+TAQSEEMA/
 ├── config/            settings, URLs, WSGI
 ├── accounts/  stadiums/  bookings/  owner/  matches/  teams/  tournaments/
 ├── market/  kits/  professionals/  scouting/  player/  wallet/  posters/
@@ -653,8 +653,8 @@ sequenceDiagram
 ### 1. Clone and set up
 
 ```bash
-git clone https://github.com/OWNER-USERNAME/KAMMELNA.git
-cd KAMMELNA
+git clone https://github.com/OWNER-USERNAME/TAQSEEMA.git
+cd TAQSEEMA
 
 python3 -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
@@ -787,9 +787,9 @@ Details and results are in [docs/QA_REPORT.md](docs/QA_REPORT.md).
 We use the **fork and pull request** workflow.
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/KAMMELNA.git
-cd KAMMELNA
-git remote add upstream https://github.com/OWNER-USERNAME/KAMMELNA.git
+git clone https://github.com/YOUR-USERNAME/TAQSEEMA.git
+cd TAQSEEMA
+git remote add upstream https://github.com/OWNER-USERNAME/TAQSEEMA.git
 
 git checkout -b feature/your-feature-name
 # ...make and test your changes...

@@ -27,8 +27,8 @@ DEMO_STADIUMS = [
 
 
 def seed_stadiums(owner, player, stdout=None):
-    # KAMMELNA lists football pitches only: the demo's old indoor hall becomes an open pitch.
-    Stadium.objects.filter(owner=owner, owner__email__endswith="@kammelna.test", name="صالة حطين المغطاة").update(
+    # Taqseema lists football pitches only: the demo's old indoor hall becomes an open pitch.
+    Stadium.objects.filter(owner=owner, owner__email__endswith="@taqseema.test", name="صالة حطين المغطاة").update(
         name="ملعب حطين", surface=Surface.ARTIFICIAL, description="خماسي مفتوح بعشب صناعي ومظلات جانبية وإضاءة قوية.",
     )
     for data in DEMO_STADIUMS:
@@ -75,7 +75,7 @@ def set_demo_cover(stadium, photo, stdout=None):
 
     from django.core.files import File
 
-    if not stadium.owner.email.endswith("@kammelna.test"):
+    if not stadium.owner.email.endswith("@taqseema.test"):
         return
     if stadium.cover and not stadium.cover.name.startswith(DEMO_COVER_PREFIX):
         return
@@ -113,7 +113,7 @@ def demo_customers(player):
     for i, (first, last) in enumerate(DEMO_CUSTOMERS, start=10):
         user, created = User.objects.get_or_create(
             username=f"demo_c{i}",
-            defaults={"first_name": first, "last_name": last, "email": f"demo_c{i}@kammelna.test", "phone": f"+9665000000{i}"},
+            defaults={"first_name": first, "last_name": last, "email": f"demo_c{i}@taqseema.test", "phone": f"+9665000000{i}"},
         )
         if created:
             user.set_unusable_password()
