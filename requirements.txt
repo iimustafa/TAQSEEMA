@@ -2,10 +2,14 @@ anthropic==2.21.0
 arabic-reshaper==3.1.0
 asgiref==3.13.0
 cryptography==43.0.0
+dj-database-url==3.2.0
 Django==6.1.4
+gunicorn==27.0.1
 pillow==13.0.0
-python-bidi==0.6.6
+psycopg[binary]==3.3.10
+python-bidi==0.6.12
 python-dotenv==1.2.4
 segno==1.6.6
 sqlparse==0.6.1
 tzdata==2026.6
+whitenoise==6.12.0
