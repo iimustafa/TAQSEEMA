@@ -223,7 +223,8 @@ __marimo__/
 .streamlit/secrets.toml
 
 # KAMMELNA local files
-/media/
+/media/*
+!/media/stadiums/
 /private_media/
 /staticfiles/
 /.claude/
